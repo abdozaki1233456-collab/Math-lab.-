@@ -1,4 +1,4 @@
-var C='mathlab-v1',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+var C='mathlab-v3',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 /* من النت أولاً عشان التحديثات توصل، ومن المخزن لو مفيش نت */
