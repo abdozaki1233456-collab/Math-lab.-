@@ -34,14 +34,29 @@ button,select,input:not([type=checkbox]),textarea{min-height:44px;min-width:44px
 #warn:empty{display:none}#warn{display:flex;flex-direction:column;gap:8px}
 [hidden]{display:none!important}
 img{max-width:100%;height:auto}
+h1{font-size:22px}header{padding-block:10px;border-radius:0 0 14px 14px;margin-top:-14px;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:20px 20px;display:flex;flex-direction:column;gap:4px}
+#gr{margin-top:4px}#gr button{border-radius:99px;background:transparent;color:#fff;border-color:rgba(255,255,255,.55);font-size:13px}#gr button[aria-pressed=true]{background:#fff;color:#1457a8}
+nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:5px max(4px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px))}
+nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;font-size:11px;font-weight:600}nav svg{width:22px;height:22px}
+nav button[aria-pressed=true]{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--fg);font-weight:800;border:0}
+.wrap{padding-bottom:96px}
+button.item{display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:100%;padding:10px 14px}
+.dlg{z-index:20}
+.dash{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"next" "stats" "quick" "follow" "bk"}
+.a-next{grid-area:next}.a-stats{grid-area:stats}.a-quick{grid-area:quick}.a-follow{grid-area:follow}.a-bk{grid-area:bk}
+.big{font-size:24px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;line-height:1.4}.stat b{font-size:24px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}.stat span{font-size:13px;font-weight:600}.stat small{font-size:12px;color:var(--mut)}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick button{min-height:60px;font-weight:700}
+@media (min-width:900px){.wrap.home{max-width:1040px}.home .dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats stats" "next follow" "quick follow" "bk follow";align-items:start}.home .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+nav{inset:auto 0 10px 0;margin:auto;max-width:560px;border:1px solid var(--line);border-radius:16px}}
 </style>
 </head><body>
 <div class="wrap">
-<header><h1>MATH LAB</h1><p id="sub">الفصل الدراسي الأول · 2026/2027</p></header>
-<div class="row" id="gr"></div>
+<header><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p id="sub">الفصل الدراسي الأول · 2026/2027</p><div class="row" id="gr"></div></header>
+<div class="demo" id="demotag" hidden>بيانات تجريبية: أسماء ودرجات وهمية</div>
 <div class="row" id="ws"></div>
 <div id="warn"></div>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="الأقسام"></nav>
 <p class="mut" id="bk"></p>
 <main id="main" style="display:flex;flex-direction:column;gap:12px"></main>
 <p class="mut" id="status" role="status">جاري فتح البيانات…</p>
@@ -86,7 +101,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 /* {..} = تعبير رياضي من اليسار لليمين، و a/b داخله كسر */
 function mx(s){return esc(s).replace(/\{([^}]*)\}/g,function(_,e){return'<bdi class="m">'+e.replace(/([0-9a-z.]+)\/([0-9a-z.]+)/g,'<span class="fr"><span>$1</span><span>$2</span></span>')+'</bdi>'}).replace(/\n/g,'<br>')}
-var SEED=demoSeed(),data={},db=null,uid=null,dl=null,loaded=false,ws='real',p1ws='real',tab='cur',edit=null,sel={},note='';
+var SEED=demoSeed(),data={},db=null,uid=null,dl=null,loaded=false,ws='real',p1ws='real',tab='home',edit=null,sel={},note='';
 /* ---------- سادسة ابتدائي: المنهج من فهرس كتاب الوزارة، الترم الأول ---------- */
 var UNITS6=['قابلية القسمة والعوامل والمضاعفات','الأعداد النسبية','المقادير الجبرية','المعادلات والمتباينات','المتغيرات التابعة والمستقلة','توزيع البيانات','مقاييس النزعة المركزية والانتشار'];
 var BOOK6=[['قابلية القسمة:1','تحليل العدد إلى عوامله الأولية:3','كتابة تعبيرات عددية باستخدام ع.م.أ:5','تحليل المضاعف المشترك الأصغر:8'],['استخدام خط الأعداد لوصف البيانات:15','استخدام خط الأعداد والرموز لمقارنة الأعداد:19','تحليل الأعداد النسبية باستخدام النماذج:23','مقارنة الأعداد النسبية وترتيبها:26','استكشاف القيمة المطلقة:28','مقارنة القيم المطلقة:31'],['تكوين تعبيرات رياضية:35','تحليل التعبيرات الرياضية:39','كتابة مقادير جبرية:43','ترتيب العمليات والأسس:47','إيجاد قيمة المقدار الجبري:50','تطبيقات على المقادير الجبرية:52','تحديد المقادير الجبرية المتكافئة:55'],['حل المعادلات الجبرية:59','استكشاف المتباينات:61','حل المتباينات:64'],['العلاقة بين المتغير التابع والمتغير المستقل:69','تطبيقات على المتغيرات التابعة والمستقلة:72','تحليل العلاقة بين المتغير التابع والمستقل:74','التمثيل البياني للمتغيرات التابعة والمستقلة:76'],['البيانات والأسئلة الإحصائية:81','استكشاف المدرج التكراري:85','تمثيل البيانات بالمدرج التكراري:88','استكشاف المخطط الصندوقي:90','تطبيقات على التمثيلات البيانية:94'],['استكشاف توازن مجموعات البيانات:99','تفسير الوسط الحسابي:102','استكشاف الوسيط والمنوال والقيم المتطرفة:105','استكشاف المدى:109']].reduce(function(all,u,i){return all.concat(u.map(function(s,j){var a=s.split(':');return{id:'s'+(i+1)+'-'+(j+1),unit:i+1,num:(i+1)+'-'+(j+1),title:a[0],page:+a[1]}}))},[]);
@@ -335,26 +350,61 @@ function vExp(){var c=counts();return card('<h2>تصدير بيانات الوض
  card(ws==='demo'?'<h2>البيانات التجريبية</h2><div class="row">'+btn('reset','إرجاع البيانات التجريبية لأصلها')+btn('wipe','مسح كل البيانات التجريبية','','bad')+'</div>':'<h2>البيانات الحقيقية</h2><div class="row">'+btn('wipe','مسح كل البيانات الحقيقية','','bad')+'</div><p class="mut">صدّر نسخة JSON قبل المسح.</p>')}
 /* كل مستوى (تبويب/امتحان/نموذج/رسالة) له خطوة في سجل المتصفح */
 var hist=0,histSkip=false;
-function depth(){return(tab!=='cur')+(tab==='pap'&&!!sel.paper)+(!!edit)+(!$('dlg').hidden)}
+function depth(){return(tab!=='home')+(tab==='pap'&&!!sel.paper)+(!!edit)+(!$('dlg').hidden)}
 function syncHist(){if(histSkip)return;var d=depth();if(d>hist){while(hist<d)history.pushState({ml:++hist},'')}else if(d<hist){var n=d-hist;hist=d;histSkip=true;history.go(n)}}
 window.addEventListener('popstate',function(){if(histSkip){histSkip=false;syncHist();return}
  if(!depth()){hist=0;return}hist=Math.max(0,hist-1);
  if(!$('dlg').hidden){closeAsk(false);return}
  if(edit){if(dirty){ask('فيه تعديلات في النموذج لم تتحفظ. تتجاهلها؟','تجاهل التعديلات',function(){dirty=false;edit=null});return}edit=null}
- else if(tab==='pap'&&sel.paper){sel.paper=null;note=''}else{tab='cur';note=''}
+ else if(tab==='pap'&&sel.paper){sel.paper=null;note=''}else{tab='home';note=''}
  render()});
 window.addEventListener('beforeunload',function(e){if(edit&&dirty){e.preventDefault();e.returnValue=''}});
 window.addEventListener('storage',function(e){if(db||(e.key&&e.key!=='mathlab'))return;sync();var a=document.activeElement;if(!edit&&$('dlg').hidden&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()});
 function notices(){var h='',used=0;if(!db){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);used+=k.length+localStorage.getItem(k).length}}catch(e){}}
  if(broken)h+='<p class="demo">تحذير: البيانات المخزنة تالفة والحفظ متوقف. لا تمسح بيانات المتصفح.</p>';
  if(used>4000000)h+='<p class="demo">تحذير: مساحة التخزين قربت تمتلئ. نزّل نسخة احتياطية من «التصدير».</p>';
- if(grade==='p1'&&ws==='real'&&Object.keys(data).some(function(k){return k.indexOf('demo_')===0}))h+='<p class="demo">عندك تعديلات محفوظة في الوضع التجريبي. لو دخّلت بيانات هناك، افتح «بيانات تجريبية» فوق.</p>';
+ if((tab==='home'||tab==='more')&&grade==='p1'&&ws==='real'&&Object.keys(data).some(function(k){return k.indexOf('demo_')===0}))h+='<p class="demo">عندك تعديلات محفوظة في الوضع التجريبي. لو دخّلت بيانات هناك، افتح «المزيد» واختار «بيانات تجريبية».</p>';
  $('warn').innerHTML=h}
+var NAVT=[['home','الرئيسية'],['stu','الطلاب'],['pap','الامتحانات'],['rep','التقارير'],['more','المزيد']],MORE=['cur','exam','prep','exp'];
+var IC={home:'M3 11 12 3l9 8M5 10v10h14V10',cur:'M5 4h9a5 5 0 0 1 5 5v11H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',stu:'M16 20v-2a4 4 0 0 0-8 0v2M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7',pap:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',rep:'M4 20h16M7 17v-6M12 17V6M17 17v-9',more:'M5 12h.01M12 12h.01M19 12h.01'};
+function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>'}
+/* ---------- الرئيسية: للعرض فقط، كل الأرقام من البيانات المحفوظة ---------- */
+var SESSION_DAYS=[0,3],DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']; /* الأحد والأربعاء */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nextSession(){var d=new Date();for(var i=0;i<7;i++){if(SESSION_DAYS.indexOf(d.getDay())>=0)return{date:ymd(d),day:DAYN[d.getDay()],in:i};d.setDate(d.getDate()+1)}}
+function attCount(a,st){var p=0,x=0;st.forEach(function(s){if(a.p[s.id]===true)p++;else if(a.p[s.id]===false)x++});return[p,x]}
+function summary(){var st=get('students'),att=get('att'),R=report(),have=R.filter(function(r){return r.pct!==null}),p=0,x=0;
+ att.forEach(function(a){var c=attCount(a,st);p+=c[0];x+=c[1]});
+ var recent=att.slice().sort(function(a,b){return a.date<b.date?-1:1}).slice(-4);
+ var follow=R.map(function(r){var why=[],miss=recent.filter(function(a){return a.p[r.s.id]===false}).length;
+   if(r.pct!==null&&r.pct<60)why.push('متوسطه '+fmt(r.pct)+'%'+(r.weak.length?' · ضعف في: '+r.weak.map(function(k){return k.n}).join('، '):''));
+   if(miss>=2)why.push('غاب '+miss+' من آخر '+recent.length+' حصص');
+   return{s:r.s,why:why,pct:r.pct,miss:miss}}).filter(function(f){return f.why.length}).sort(function(a,b){return(a.pct===null?101:a.pct)-(b.pct===null?101:b.pct)||b.miss-a.miss});
+ return{st:st,att:att,present:p,absent:x,avg:have.length?have.reduce(function(a,r){return a+r.pct},0)/have.length:null,graded:have.length,follow:follow}}
+function vHome(){var m=summary(),n=nextSession(),a=m.att.find(function(y){return y.date===n.date}),c=a?attCount(a,m.st):[0,0];
+ var when=n.in===0?'اليوم '+n.day:n.in===1?'غداً '+n.day:'يوم '+n.day;
+ var next='<section class="card a-next"><p class="mut">الحصة القادمة</p><h2 class="big">'+when+'</h2><p class="mut"><bdi dir="ltr">'+n.date+'</bdi></p>'+(a&&(c[0]+c[1])?'<p>حضور '+c[0]+' · غياب '+c[1]+(m.st.length-c[0]-c[1]?' · لم يُسجل '+(m.st.length-c[0]-c[1]):'')+'</p>':'')+'<div class="row">'+(n.in===0&&m.st.length?btn('hatt',a?'أكمل تسجيل الحضور':'سجّل الحضور',n.date,'go grow'):btn('hgo','افتح سجل الحضور','att','go grow'))+'</div></section>';
+ var stat=function(v,l,s){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span>'+(s?'<small>'+s+'</small>':'')+'</div>'},tot=m.present+m.absent;
+ var stats='<section class="stats a-stats" aria-label="ملخص">'+stat(m.st.length,'الطلاب')+stat(tot?m.present:'—','مرات الحضور',tot?'في '+m.att.length+' حصة':'لا يوجد تسجيل')+stat(tot?m.absent:'—','مرات الغياب',tot?fmt(m.absent/tot*100)+'% من المسجل':'لا يوجد تسجيل')+stat(m.avg===null?'—':fmt(m.avg)+'%','متوسط الدرجات',m.graded?'من '+m.graded+' طالب':'لا توجد درجات')+'</section>';
+ var quick='<section class="quick a-quick" aria-label="وصول سريع">'+[['marks','رصد درجات'],['prep','تحضير الدرس'],['addstu','إضافة طالب'],['pap','فتح امتحان']].map(function(q){return btn('hgo',q[1],q[0])}).join('')+'</section>';
+ var follow='<section class="card a-follow"><h2>يحتاجون متابعة'+(m.follow.length?' ('+m.follow.length+')':'')+'</h2>'+(m.follow.length?m.follow.slice(0,sel.allf?999:5).map(function(f){return'<div class="ln"><div><b>'+esc(f.s.name)+'</b><div class="mut">'+esc(f.why.join(' · '))+'</div></div></div>'}).join('')+(m.follow.length>5?btn('hgo',sel.allf?'عرض أقل':'عرض الكل','allf'):'')+btn('hgo','افتح التقارير','rep'):'<p class="mut">'+(m.graded||tot?'لا يوجد طالب تنطبق عليه المتابعة.':'تظهر الأسماء هنا بعد تسجيل درجات أو حضور.')+'</p>')+'<p class="mut">المعيار: متوسط أقل من 60%، أو غياب حصتين من آخر 4.</p></section>';
+ var bk=null;try{bk=localStorage.getItem('mathlab_backup_'+grade)}catch(e){}
+ var backup=ws==='real'?'<section class="card a-bk"><p class="mut">'+(bk?'آخر نسخة احتياطية: <bdi dir="ltr">'+esc(bk)+'</bdi>':'لا توجد نسخة احتياطية مسجلة لهذا الصف.')+'</p>'+btn('exp','نزّل نسخة احتياطية','json')+'</section>':'';
+ return'<div class="dash">'+next+stats+quick+follow+backup+'</div>'}
+/* أزرار الرئيسية: بتستخدم نفس الشاشات والوظائف الموجودة */
+function homeGo(v){if(v==='allf'){sel.allf=!sel.allf;return}
+ if(v==='att'){tab='stu';sel.sm='att'}else if(v==='marks'){tab='stu';sel.sm='marks'}else if(v==='addstu'){tab='stu';sel.sm='names';var it=BLANK.students();it.id=uidNew();edit={k:'students',item:it,isNew:true}}else tab=v;note=''}
+function homeAttend(date){var old=get('att').find(function(x){return x.date===date});if(!old){old={id:'a'+date,date:date,p:{}};var all=get('att');all.push(old);all.sort(function(x,y){return x.date<y.date?-1:1});if(!put('att',all))return false}tab='stu';sel.sm='att';sel.att=old.id;return true}
+function vMore(){var it=[['cur','المنهج','الوحدات والدروس وصفحات الكتاب'],['exam','اختبار التناسب','الأسئلة والتصحيح'],['prep','التحضير','تحضير الدروس'],['exp','النسخ والاستيراد','نسخة احتياطية وملفات Excel']].filter(function(x){return grade!=='g6'||x[0]!=='exam'});
+ return card(it.map(function(x){return'<button class="item" data-a="tab" data-v="'+x[0]+'"><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></button>'}).join(''))+(grade==='g6'?'':'<p class="mut">وضع البيانات (حقيقية أو تجريبية) من الأزرار اللي فوق.</p>')}
 function render(){$('gr').innerHTML=tg('grade','سادسة ابتدائي','g6',grade==='g6')+tg('grade','أولى إعدادي','p1',grade==='p1');$('sub').textContent=(grade==='g6'?'الصف السادس الابتدائي':'الصف الأول الإعدادي')+' · الفصل الدراسي الأول · 2026/2027';
  if(grade==='g6'&&tab==='exam')tab='pap';
- $('ws').innerHTML=grade==='g6'?'':tg('ws','بيانات تجريبية','demo',ws==='demo')+tg('ws','بياناتي الحقيقية','real',ws==='real')+(ws==='demo'?'<span class="demo">أسماء ودرجات وهمية للتجربة</span>':'');
- $('nav').innerHTML=TABS.filter(function(t){return grade!=='g6'||t[0]!=='exam'}).map(function(t){return tg('tab',t[1],t[0],tab===t[0])}).join('');
- $('main').innerHTML=loaded?{cur:vCur,stu:vStu,exam:vExam,pap:vPapers,prep:vPrep,rep:vRep,exp:vExp}[tab]():card('<p>جاري تحميل البيانات… لو طالت، تأكد من النت.</p>');notices();syncHist()}
+ $('ws').innerHTML=grade==='g6'||tab!=='more'?'':tg('ws','بيانات تجريبية','demo',ws==='demo')+tg('ws','بياناتي الحقيقية','real',ws==='real')+(ws==='demo'?'<span class="demo">أسماء ودرجات وهمية للتجربة</span>':'');
+ $('nav').innerHTML=NAVT.map(function(t){var on=tab===t[0]||(t[0]==='more'&&MORE.indexOf(tab)>=0);return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+on+'">'+ico(t[0])+'<span>'+t[1]+'</span></button>'}).join('');
+ if($('bk'))$('bk').hidden=tab!=='more'&&tab!=='exp';
+ document.querySelector('.wrap').classList.toggle('home',tab==='home');
+ $('demotag').hidden=!(grade==='p1'&&ws==='demo');
+ $('main').innerHTML=loaded?{home:vHome,more:vMore,cur:vCur,stu:vStu,exam:vExam,pap:vPapers,prep:vPrep,rep:vRep,exp:vExp}[tab]():card('<p>جاري تحميل البيانات… لو طالت، تأكد من النت.</p>');notices();syncHist()}
 /* ---------- الأحداث ---------- */
 var BLANK={students:function(){return{name:''}},tests:function(){return{name:'اختبار جديد',date:today(),skills:grade==='g6'?[{n:'درجة الاختبار',m:20}]:SK.map(function(n){return{n:n,m:5}}),marks:{}}},exam:function(){return{type:'mcq',skill:0,q:'',opts:[],ans:0,why:'',marks:1}},preps:function(){return{lesson:get('curriculum')[0]?get('curriculum')[0].id:''}},curriculum:function(u){return{unit:+u||1,num:'',title:'',page:null}}};
 function val(i){return $(i)?$(i).value.trim():''}
@@ -378,7 +428,7 @@ function saveForm(){sync();
   if(!x.q)err='اكتب نص السؤال'}
  if(err){say(err);return false}
  if(!upsert(k,x))return false;if(k==='preps')sel.prep=x.id;if(k==='tests')sel.test=x.id;edit=null;return true}
-var dirty=false,NAV=['grade','pop','pback','pnew','pqadd','pqed','ws','tab','sm','em','test','prep','ed','add','open','cancel'];
+var dirty=false,NAV=['grade','hgo','hatt','pop','pback','pnew','pqadd','pqed','ws','tab','sm','em','test','prep','ed','add','open','cancel'];
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a==='yes'){closeAsk(true);return}if(a==='no'){closeAsk(false);return}
  if(a==='retry'){Object.keys(failed).forEach(write);return}
@@ -396,7 +446,8 @@ function act(b,a,v){sync();var p=v.split(':');
  else if(/^p(op|back|new|qadd|qed|dl|rec)$/.test(a)){if(!paperAct(a,v))return}
  else if(a==='imp'){importText($('in').value);return}
  else if(a==='open'){var pr=get('preps').find(function(x){return x.lesson===v});tab='prep';if(pr)sel.prep=pr.id;else{var n=BLANK.preps();n.id=uidNew();n.lesson=v;edit={k:'preps',item:n,isNew:true}}}
- else if(a==='copy'){if(!get(v).length)put(v,clone(SEED[v]))}
+ else if(a==='hgo')homeGo(v);else if(a==='hatt'){if(!homeAttend(v))return}
+  else if(a==='copy'){if(!get(v).length)put(v,clone(SEED[v]))}
  else if(a==='att'){var s=get('att').find(function(x){return x.id===p[0]});if(!s){render();return}s.p[p[1]]=s.p[p[1]]===undefined?true:!s.p[p[1]];upsert('att',s);sel.att=p[0]}
  else if(a==='addSess'){var d=val('newd');if(!d){say('اختار التاريخ');return}var old=get('att').find(function(x){return x.date===d});if(!old){old={id:'a'+d,date:d,p:{}};var all=get('att');all.push(old);all.sort(function(x,y){return x.date<y.date?-1:1});put('att',all)}sel.att=old.id}
  else if(a==='record'){var Q=get('exam'),sid=val('who'),sc=[0,0,0,0],mx4=[0,0,0,0];Q.forEach(function(q,i){var el=document.querySelector('[data-q="'+i+'"]');mx4[q.skill]+=q.marks;sc[q.skill]+=q.type==='prob'?Math.min(q.marks,Math.max(0,+el.value||0)):el.checked?q.marks:0});
@@ -405,7 +456,7 @@ function act(b,a,v){sync();var p=v.split(':');
   if(t.marks[sid]){ask('الطالب ليه درجة مسجلة في الاختبار ده. تستبدلها؟','استبدل',go);return}
    if(get('tests').some(function(x){return x.id!==id&&/^exam(-[\d.]+){4}$/.test(x.id)&&x.marks[sid]})){ask('توزيع درجات الاختبار اتغير، والطالب ليه درجة على التوزيع القديم. لو سجّلت دلوقتي هتبقى في اختبار تاني، والدرجتين هيتحسبوا في التقرير. تسجّل؟','سجّل في اختبار تاني',go);return}go()}
  else if(a==='paper'){send('proportion-test.html',paper());return}
- else if(a==='exp'){var f=build(v);send(f[0],f[1]);return}
+ else if(a==='exp'){var f=build(v);send(f[0],f[1]);if(tab==='home')render();return}
  else if(a==='reset'){ask('إرجاع البيانات التجريبية لأصلها؟ كل تعديلاتك في الوضع التجريبي هتتمسح.','رجّعها',function(){if(ws==='demo'){KINDS.forEach(function(k){put(k,null)});sel={}}});return}
  else if(a==='wipe'){var w=ws;ask('مسح كل البيانات ال'+(ws==='demo'?'تجريبية':'حقيقية')+' (طلاب ودرجات وحضور واختبار وتحضير)؟ مفيش تراجع.','امسح الكل',function(){if(w===ws){KINDS.forEach(function(k){put(k,[])});sel={}}});return}
  else if(a==='resetCur'){ask('الرجوع لفهرس الكتاب هيلغي تعديلاتك على المنهج في الوضعين.','رجوع للفهرس',function(){put('curriculum',null)});return}
@@ -419,7 +470,7 @@ document.addEventListener('change',function(e){var t=e.target;
  else if(t.id==='file'){var f=t.files[0];if(f){var r=new FileReader();r.onload=function(){$('in').value=r.result;importText(r.result)};r.onerror=function(){$('imsg').textContent='تعذر فتح الملف.'};r.readAsText(f)}}
  else if(t.id==='who'){sel.who=t.value;note='';render()}
  else if(t.dataset.t){if(t.validity.badInput)return;sync();var x=get('tests').find(function(y){return y.id===t.dataset.t}),i=+t.dataset.i;if(!x){render();return}var m=x.marks[t.dataset.s]||x.skills.map(function(){return null});m[i]=t.value===''?null:Math.min(x.skills[i].m,Math.max(0,+t.value));t.value=m[i]===null?'':m[i];x.marks[t.dataset.s]=m;if(!upsert('tests',x)){t.value=t.defaultValue}else t.defaultValue=t.value}});
-function backupNote(){var d=null;try{d=localStorage.getItem('mathlab_backup_'+grade)}catch(e){}$('bk').textContent=d?'آخر نسخة احتياطية حقيقية لهذا الصف: '+d:'لا توجد نسخة احتياطية حقيقية مسجلة لهذا الصف. من «التصدير» اختار «كل البيانات JSON».'}
+function backupNote(){var d=null;try{d=localStorage.getItem('mathlab_backup_'+grade)}catch(e){}$('bk').textContent=d?'آخر نسخة احتياطية حقيقية لهذا الصف: '+d:'لا توجد نسخة احتياطية حقيقية مسجلة لهذا الصف. من «النسخ والاستيراد» اختار «كل البيانات JSON».'}
 render();boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 
