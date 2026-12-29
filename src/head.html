@@ -1,0 +1,62 @@
+<title>MATH LAB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="منصة MATH LAB لمدرس رياضيات أولى إعدادي، الترم الأول 2026/2027: المنهج، الطلاب والدرجات والحضور، نموذج اختبار التناسب، تحضير الدروس، والتقارير، مع فصل البيانات التجريبية عن الحقيقية والتصدير.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+/* ورق رسم بياني: رأس أزرق، تبويبات، بطاقات */
+:root{--bg:#f2f6fb;--card:#fff;--fg:#142338;--mut:#566881;--line:#d3deec;--pri:#1457a8;--onpri:#fff;--acc:#d92d6a;--ok:#18794a;--no:#b3261e;--demo:#fff3c4;--demofg:#5c4600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1622;--card:#172233;--fg:#e6eefb;--mut:#9db0cb;--line:#2b3a52;--pri:#2f6fc0;--acc:#ff6f9f;--ok:#6fd39a;--no:#ff8f82;--demo:#4a3b0c;--demofg:#ffe9a3;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1622;--card:#172233;--fg:#e6eefb;--mut:#9db0cb;--line:#2b3a52;--pri:#2f6fc0;--acc:#ff6f9f;--ok:#6fd39a;--no:#ff8f82;--demo:#4a3b0c;--demofg:#ffe9a3;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.7 'Cairo',Tahoma,sans-serif;direction:rtl}
+.wrap{max-width:780px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px;display:flex;flex-direction:column;gap:12px}
+header{background:var(--pri);color:var(--onpri);border-radius:14px;padding:12px 16px;border-bottom:5px solid var(--acc)}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.04em}header p{margin:0;font-size:13px}
+h2{font-size:17px;margin:0}h3{font-size:14px;margin:4px 0 0;color:var(--mut)}p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 11px;min-width:0}
+textarea{width:100%;box-sizing:border-box;line-height:1.7}input,select{box-sizing:border-box}
+button{cursor:pointer}button:disabled{opacity:.5}button[aria-pressed=true],.go{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.bad{color:var(--no)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 140px}
+.demo{background:var(--demo);color:var(--demofg);border-radius:10px;padding:6px 12px;font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+.ln{display:flex;gap:8px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.ln>div{min-width:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--line)}.bar i{display:block;height:100%;border-radius:5px;background:var(--pri)}
+.ok{color:var(--ok)}.m{unicode-bidi:isolate;direction:ltr;display:inline-block;font-weight:600}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.3}.fr span:first-child{border-bottom:1.5px solid;padding:0 5px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}label>*{color:var(--fg);font-size:15px}
+.chk{flex-direction:row;gap:8px;align-items:center;color:var(--fg)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.dlg>div{max-width:380px}
+button,select,input:not([type=checkbox]),textarea{min-height:44px;min-width:44px}input[type=checkbox]{width:22px;height:22px;flex:none}label.chk{min-height:44px}
+#warn:empty{display:none}#warn{display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
+img{max-width:100%;height:auto}
+h1{font-size:22px}header{padding-block:10px;border-radius:0 0 14px 14px;margin-top:-14px;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:20px 20px;display:flex;flex-direction:column;gap:4px}
+#gr{margin-top:4px}#gr button{border-radius:99px;background:transparent;color:#fff;border-color:rgba(255,255,255,.55);font-size:13px}#gr button[aria-pressed=true]{background:#fff;color:#1457a8}
+nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:5px max(4px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px))}
+nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;font-size:11px;font-weight:600}nav svg{width:22px;height:22px}
+nav button[aria-pressed=true]{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--fg);font-weight:800;border:0}
+.wrap{padding-bottom:96px}
+button.item{display:flex;flex-direction:column;align-items:flex-start;text-align:right;width:100%;padding:10px 14px}
+.dlg{z-index:20}
+.dash{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"next" "stats" "quick" "follow" "bk"}
+.a-next{grid-area:next}.a-stats{grid-area:stats}.a-quick{grid-area:quick}.a-follow{grid-area:follow}.a-bk{grid-area:bk}
+.big{font-size:24px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;line-height:1.4}.stat b{font-size:24px;font-weight:800;color:var(--fg);font-variant-numeric:tabular-nums}.stat span{font-size:13px;font-weight:600}.stat small{font-size:12px;color:var(--mut)}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick button{min-height:60px;font-weight:700}
+@media (min-width:900px){.wrap.home{max-width:1040px}.home .dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats stats" "next follow" "quick follow" "bk follow";align-items:start}.home .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+nav{inset:auto 0 10px 0;margin:auto;max-width:560px;border:1px solid var(--line);border-radius:16px}}
+</style>
+<div class="wrap">
+<header><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p id="sub">الفصل الدراسي الأول · 2026/2027</p><div class="row" id="gr"></div></header>
+<div class="demo" id="demotag" hidden>بيانات تجريبية: أسماء ودرجات وهمية</div>
+<div class="row" id="ws"></div>
+<div id="warn"></div>
+<nav id="nav" aria-label="الأقسام"></nav>
+<main id="main" style="display:flex;flex-direction:column;gap:12px"></main>
+<p class="mut" id="status" role="status">جاري فتح البيانات…</p>
+<div class="row"><button id="retry" data-a="retry" class="go" hidden>إعادة الحفظ</button></div>
+<div id="dlg" class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dmsg" hidden><div class="card"><p id="dmsg"></p><div class="row"><button id="dyes" data-a="yes" class="go"></button><button id="dno" data-a="no">إلغاء</button></div></div></div>
+</div>
