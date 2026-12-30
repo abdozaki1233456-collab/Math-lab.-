@@ -1,0 +1,8 @@
+#!/bin/sh
+# اختبار محلي على PostgreSQL (بدون Supabase). PSQL="psql -h ... -U ..." 
+set -e; D=$(dirname "$0"); PSQL=${PSQL:-psql}
+$PSQL -q -d postgres -c 'drop database if exists mltest' -c 'create database mltest'
+$PSQL -q -d postgres -c 'drop role if exists anon, authenticated, service_role'
+$PSQL -q -v ON_ERROR_STOP=1 -d mltest -f "$D/mock_auth.sql" -f "$D/../migrations/001_init.sql"
+$PSQL -tA -d mltest -f "$D/rls_test.sql"
+$PSQL -q -d postgres -c 'drop database mltest'

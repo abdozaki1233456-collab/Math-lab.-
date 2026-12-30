@@ -1,0 +1,60 @@
+\set ON_ERROR_STOP on
+\set T '00000000-0000-0000-0000-00000000000t'
+insert into auth.users select ('00000000-0000-0000-0000-00000000000'||i)::uuid from generate_series(1,4) i;  -- 1 مدرس، 2 و3 طلاب، 4 غريب
+insert into public.teachers values ('00000000-0000-0000-0000-000000000001');
+create table results(name text, ok boolean);
+grant insert, select on results to anon, authenticated;
+create function pg_temp.backup() returns jsonb language sql as $$ select '{"app":"MATH LAB","grade":"p1","space":"real",
+ "students":[{"id":"s1","name":"أ"},{"id":"s2","name":"ب"}],
+ "tests":[{"id":"t1","name":"ا1","date":"2026-12-01","skills":[{"n":"م","m":10},{"n":"ح","m":10}],"marks":{"s1":[9,null],"s2":[4,6],"gone":[1,1]}}],
+ "att":[{"id":"a1","date":"2026-12-20","p":{"s1":true,"s2":false}}],
+ "exam":[{"id":"q1","q":"سر","ans":1}],"curriculum":[{"id":"l1","title":"د"}]}'::jsonb $$;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into results select 'M1 التجربة لا تكتب شيئًا', (public.import_backup(pg_temp.backup())->>'students')='2' and (select count(*) from public.students)=0;
+insert into results select 'M2 الترحيل الفعلي بالأعداد الصحيحة', r->>'students'='2' and r->>'marks'='2' and r->>'attendance'='2' and r->>'skipped_deleted_students'='1' from public.import_backup(pg_temp.backup(), false) r;
+update public.students set name='معدل' where legacy_id='s1';
+insert into results select 'M3 إعادة الترحيل لا تكرر ولا تستبدل', r->>'students'='0' and r->>'marks'='0' and r->>'different_kept_server'='1' and (select name from public.students where legacy_id='s1')='معدل' from public.import_backup(pg_temp.backup(), false) r;
+insert into results select 'M4 التصدير بنفس الصيغة وبنفس الدرجات', e->'tests'->0->'marks' = '{"s1":[9,null],"s2":[4,6]}' and e->'att'->0->'p' = '{"s1":true,"s2":false}' and e->'exam' = (pg_temp.backup())->'exam' from public.export_backup('p1') e;
+update public.students set user_id='00000000-0000-0000-0000-000000000002', code='C1', guardian_consent_at='2026-12-30', must_change_password=false where legacy_id='s1';
+update public.students set user_id='00000000-0000-0000-0000-000000000003', code='C2', guardian_consent_at='2026-12-30' where legacy_id='s2';
+insert into public.homework(grade,title,due) values ('p1','واجب','2027-01-03'),('g6','صف تاني','2027-01-03');
+insert into public.tests(grade,legacy_id,name,date,skills,published) values ('p1','t2','قادم','2027-01-06','[{"n":"م","m":20}]',true),('p1','t3','مخفي','2027-01-09','[{"n":"م","m":20}]',false);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'R1 الطالب يرى صفه فقط', (select count(*) from public.students)=1 and (select count(*) from public.marks)=1 and (select count(*) from public.attendance)=1;
+insert into results select 'R2 لا يرى محتوى المدرس ولا الاختبار المخفي ولا صفًا آخر', (select count(*) from public.teacher_docs)=0 and (select count(*) from public.tests)=2 and (select count(*) from public.homework)=1 and (select count(*) from public.teachers)=0;
+insert into results select 'R3 بوابة الطالب: درجاته فقط', p->'profile'->>'code'='C1' and jsonb_array_length(p->'exams')=2 and p->'exams'->0->>'score'='9' and p->'exams'->0->>'max'='10' and p::text not like '%مخفي%' from public.my_portal() p;
+do $$ declare n int; m int; begin
+  update public.marks set scores='[10,10]'; get diagnostics n = row_count;
+  update public.students set must_change_password=false, name='x'; get diagnostics m = row_count;
+  delete from public.attendance; 
+  insert into results values ('R4 الطالب لا يعدّل ولا يحذف', n=0 and m=0 and (select count(*) from public.attendance)=1);
+  begin insert into public.teachers values (auth.uid()); insert into results values ('R5 لا يرقّي نفسه لمدرس', false);
+  exception when insufficient_privilege then insert into results values ('R5 لا يرقّي نفسه لمدرس', true); end;
+  begin perform public.export_backup('p1'); insert into results values ('R6 لا تصدير ولا استيراد للطالب', false);
+  exception when raise_exception then
+    begin perform public.import_backup('{}'); insert into results values ('R6 لا تصدير ولا استيراد للطالب', false);
+    exception when raise_exception then insert into results values ('R6 لا تصدير ولا استيراد للطالب', true); end; end;
+  begin insert into public.homework(grade,title,due) values ('p1','x',current_date); insert into results values ('R7 لا يضيف بيانات', false);
+  exception when insufficient_privilege then insert into results values ('R7 لا يضيف بيانات', true); end;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into results select 'R8 كلمة سر مؤقتة: لا بيانات قبل تغييرها', (select count(*) from public.marks)=0 and (select count(*) from public.homework)=0 and (select count(*) from public.tests)=0 and public.my_portal() is null and (select count(*) from public.students)=1;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000004';
+insert into results select 'R9 مستخدم غير مربوط: لا شيء', (select count(*) from public.students)+(select count(*) from public.marks)+(select count(*) from public.tests)+(select count(*) from public.homework)+(select count(*) from public.teacher_docs)=0;
+reset role; set role anon;
+do $$ begin perform 1 from public.students; insert into results values ('R10 المجهول ممنوع', false);
+exception when insufficient_privilege then insert into results values ('R10 المجهول ممنوع', true); end $$;
+reset role;
+update public.students set active=false where legacy_id='s1';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'R11 الحساب الموقوف لا يرى شيئًا', (select count(*) from public.students)+(select count(*) from public.marks)=0;
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+create temp table bk as select public.export_backup('p1') e;
+delete from public.students; delete from public.tests; delete from public.sessions; delete from public.homework; delete from public.teacher_docs;
+select public.import_backup(e, false) is not null from bk \g /dev/null
+insert into results select 'B1 نسخة ثم استعادة على قاعدة فاضية تطابق الأصل', (public.export_backup('p1') - 'exportedAt') = (bk.e - 'exportedAt') and jsonb_array_length(bk.e->'homework')=1 and jsonb_array_length(bk.e->'accounts')=2 from bk;
+reset role;
+select case when ok then 'PASS ' else 'FAIL ' end || name from results;
+select count(*) filter (where ok) || '/' || count(*) from results;

@@ -1,0 +1,5 @@
+.env
+.env.*
+*.key
+*backup*.json
+*-all-*.json

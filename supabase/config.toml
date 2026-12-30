@@ -1,0 +1,11 @@
+project_id = "mathlab"
+
+[auth]
+enable_signup = false
+minimum_password_length = 8
+
+[functions.admin-accounts]
+verify_jwt = true
+
+[functions.change-password]
+verify_jwt = true
