@@ -122,6 +122,39 @@ if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme:dark)');if(mq.add
 var IC={sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',home:'M3 11 12 3l9 8M5 10v10h14V10',cur:'M5 4h9a5 5 0 0 1 5 5v11H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',stu:'M16 20v-2a4 4 0 0 0-8 0v2M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7',pap:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',rep:'M4 20h16M7 17v-6M12 17V6M17 17v-9',more:'M5 12h.01M12 12h.01M19 12h.01'};
 function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>'}
 window.TEACHER=true;
+var UNITS=['الأعداد والعمليات عليها','الجبر','الإحصاء','الهندسة والقياس'];
+var BOOK=[[1,'1-1','التناسب',2],[1,'1-2','تطبيقات النسبة والتناسب',7],[1,'1-3','المجموعات والعمليات عليها',14],[1,'1-4','العمليات على الأعداد الصحيحة',19],[1,'1-5','العمليات على الأعداد النسبية',24],[2,'2-1','التعبيرات والصيغ الرياضية',32],[2,'2-2','المعادلات الخطية',39],[3,'3-1','تنظيم البيانات',47],[3,'3-2','الوسط الحسابي',55],[3,'3-3','القطاعات الدائرية',60],[4,'4-1','أنواع الزوايا والعلاقات بين الزوايا',69],[4,'4-2','التوازي',77],[4,'4-3','المثلث',84],[4,'4-4','الأشكال الرباعية',90],[4,'4-5','المضلعات',98],[4,'4-6','الإحداثيات',104]].map(function(a){return{id:'l'+a[1],unit:a[0],num:a[1],title:a[2],page:a[3]}});
+var SK=['مفهوم التناسب','تحديد التناسب','حل التناسب','مسائل حياتية'];
+var NAMES=['سليم','ليلى','يحيى','مريم','مالك','حبيبة','زياد','جنى','عمر','ملك'];
+var SCORES=[ /* لكل طالب: 3 اختبارات × 4 مهارات، كل مهارة من 5 */
+['5455','5454','5555'],['4443','5443','5544'],['3322','4332','4433'],['5545','5444','5554'],['2212','3222','3332'],
+['4533','4543','5444'],['3231','3342','4343'],['5543','4554','5554'],['2121','2231','3232'],['4344','4434','5445']];
+var ABSENT=[[],[2],[1,4],[],[0,2,5],[3],[],[5],[1,2],[4]];
+function demoSeed(){
+ var st=NAMES.map(function(n,i){return{id:'d'+(i+1),name:n+' (تجريبي)'}});
+ var tests=[0,1,2].map(function(t){var marks={};st.forEach(function(s,i){marks[s.id]=SCORES[i][t].split('').map(Number)});return{id:'t'+(t+1),name:'اختبار '+(t+1),date:['2026-10-07','2026-10-14','2026-10-21'][t],skills:SK.map(function(n){return{n:n,m:5}}),marks:marks}});
+ var att=['2026-10-04','2026-10-07','2026-10-11','2026-10-14','2026-10-18','2026-10-21'].map(function(d,j){var p={};st.forEach(function(s,i){p[s.id]=ABSENT[i].indexOf(j)<0});return{id:'a'+d,date:d,p:p}});
+ var mc=function(id,sk,q,o,a,ex){var k=[2,0,3,1,2][+id.slice(1)-1],p=o.slice(1);p.splice(k,0,o[0]);return{id:id,type:'mcq',skill:sk,q:q,opts:p,ans:k,why:ex,marks:1}},tf=function(id,sk,q,a,ex){return{id:id,type:'tf',skill:sk,q:q,opts:['صح','خطأ'],ans:a,why:ex,marks:1}},pr=function(id,sk,q,a,ex){return{id:id,type:'prob',skill:sk,q:q,opts:[],ans:a,why:ex,marks:6}};
+ var exam=[
+  mc('q1',0,'التناسب هو:',['تساوي نسبتين أو معدلين على الأقل','مجموع نسبتين','الفرق بين كميتين','حاصل ضرب كميتين'],0,'هذا تعريف التناسب في الكتاب.'),
+  mc('q2',1,'أي زوج من النسب يمثل تناسباً؟',['{2/5} ، {4/10}','{3/4} ، {6/9}','{6/10} ، {10/25}','{5/6} ، {10/18}'],0,'{2 × 10 = 5 × 4 = 20}'),
+  mc('q3',2,'إذا كان {3/7 = x/28} فإن x تساوي:',['12','9','24','21'],0,'{7x = 3 × 28 = 84} إذن {x = 12}'),
+  mc('q4',2,'إذا كان {4 : 9 = 12 : a} فإن a تساوي:',['27','17','36','3'],0,'{4a = 9 × 12 = 108} إذن {a = 27}'),
+  mc('q5',3,'ثمن 4 كجم من البرتقال 120 جنيهاً. ما ثمن 7 كجم بنفس السعر؟',['210 جنيهات','150 جنيهاً','240 جنيهاً','180 جنيهاً'],0,'سعر الكيلو {120 ÷ 4 = 30} ثم {30 × 7 = 210}'),
+  tf('q6',0,'في التناسب {a : b = c : d} يسمى الحدان a و d بالطرفين.',0,'a و d الطرفان، و b و c الوسطان.'),
+  tf('q7',1,'الأعداد 4 ، 6 ، 10 ، 16 متناسبة بهذا الترتيب.',1,'{4 × 16 = 64} بينما {6 × 10 = 60}'),
+  tf('q8',1,'أي خط مستقيم في المستوى الإحداثي يمثل علاقة تناسب، حتى لو لم يمر بنقطة الأصل.',1,'يجب أن يمر الخط بنقطة الأصل.'),
+  pr('q9',2,'تقطع سيارة 240 كيلومتراً في 3 ساعات. بنفس المعدل، كم ساعة تحتاج لقطع 400 كيلومتر؟','5 ساعات','{240/3 = 400/x} ثم {240x = 1200} ثم {x = 5}. التوزيع: التناسب 2، الضرب التبادلي 2، الناتج والوحدة 2.'),
+  pr('q10',3,'في مخبز النسبة بين الدقيق والسكر {5 : 2}. إذا استخدم 15 كجم دقيق، فما كتلة السكر؟ وما كتلة الخليط منهما؟','السكر 6 كجم، والخليط 21 كجم','{5/2 = 15/x} إذن {x = 6} و {15 + 6 = 21}. التوزيع: التناسب 2، كتلة السكر 2، كتلة الخليط 2.')];
+ var prep=[{id:'p1',lesson:'l1-1',objectives:'• يتعرف مفهوم التناسب.\n• يكتب علاقة التناسب.\n• يحدد العلاقات المتناسبة وغير المتناسبة.\n• يحل التناسب باستخدام الضرب التبادلي.\n• يمثل علاقات التناسب بيانياً.\n• يوظف التناسب في حل مشكلات حياتية.',
+  intro:'(5 دقائق) كيس سكر 2 كجم بـ 60 جنيهاً، فكم ثمن 6 كجم؟ اسمع طرق الطلبة قبل ذكر كلمة التناسب.',
+  explain:'(20 دقيقة) التناسب تساوي نسبتين أو معدلين على الأقل.\nفي {a/b = c/d} الحدان a و d الطرفان، و b و c الوسطان.\nخاصية الضرب التبادلي: {a × d = b × c}.\nالعلاقة المتناسبة تمثل بخط مستقيم يمر بنقطة الأصل.',
+  examples:'1) هل {3/5} ، {9/15} تناسب؟ {3 × 15 = 45 = 5 × 9} نعم.\n2) حل {5/8 = x/40}: {8x = 200} إذن {x = 25}.\n3) 3 أقلام بـ 24 جنيهاً، فثمن 10 أقلام: {10 × 8 = 80} جنيهاً.',
+  activities:'(15 دقيقة) مجموعات من 3: كل مجموعة تأخذ بطاقات نسب وتجمع كل نسبتين متناسبتين، ثم تمثل جدولاً بيانياً وتحكم: هل يمر الخط بالأصل؟',
+  assess:'(15 دقيقة) 1) حل {2/9 = 8/x}.  2) هل 3 ، 4 ، 9 ، 12 متناسبة؟  3) من الكتاب: تقييم الدرس صفحة 5.',
+  homework:'من كتاب الطالب صفحة 5: الأسئلة من 10 إلى 18.'}];
+ return{students:st,tests:tests,att:att,exam:exam,preps:prep}}
+
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
 var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
 var Api=(function(){
@@ -142,13 +175,36 @@ var Api=(function(){
   rpc:function(n,a){return call('/rest/v1/rpc/'+n,{method:'POST',body:a||{}})},
   fn:function(n,b){return call('/functions/v1/'+n,{method:'POST',body:b})}};
 })();
-function errText(e){var c=e&&e.code;return c==='network'?'مفيش اتصال بالنت.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
+function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوصل للخادم. اتأكد من النت، ولو شغال يبقى الخدمة دي مش متفعلة على Supabase.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='PGRST202'?'لازم تشغل ملف المزامنة على Supabase الأول.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
 /* لوحة صغيرة لحسابات الطلاب. الصلاحية تتحقق في الخادم (RLS ودالة admin-accounts). */
 var list=[],msg='',secret=null,busy=false;
+/* المزامنة: تقرأ بيانات تطبيق المدرس من نفس الجهاز (قراءة فقط) وترفع الطلاب المختارين */
+var sg='p1',src='real',picked={},preview=null,done='';
+function local(k){var d={};try{d=JSON.parse(localStorage.getItem('mathlab'))||{}}catch(e){}
+ var key=(sg==='g6'?'g6_':'')+src+'_'+k;if(d[key])return d[key].items||[];return src==='demo'&&sg==='p1'?demoSeed()[k]||[]:[]}
+var pre=function(id){return(src==='demo'?'demo:':'')+id};
+function onServer(id){return list.some(function(s){return s.grade===sg&&s.legacy_id===pre(id)&&s.guardian_consent_at})}
+function isPicked(id){return id in picked?picked[id]:onServer(id)}
+function payload(){var ids={};var st=local('students').filter(function(s){return isPicked(s.id)}).map(function(s){ids[s.id]=1;return{id:pre(s.id),name:s.name}});
+ function mine(o){var r={};for(var k in o||{})if(ids[k])r[pre(k)]=o[k];return r}
+ return{grade:sg,students:st,tests:local('tests').map(function(t){return{id:pre(t.id),name:t.name,date:t.date,skills:t.skills,marks:mine(t.marks)}}),
+  att:local('att').map(function(a){return{id:pre(a.id),date:a.date,p:mine(a.p)}})}}
+var LBL={students_new:'طلاب جدد',students_updated:'طلاب اتعدلوا',tests:'اختبارات',marks:'درجات',sessions:'حصص',attendance:'سجلات حضور',removed:'درجات أو حضور هيتشالوا'};
+function syncCard(){var st=local('students');
+ var opt=function(v,t,c){return'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>'};
+ return card('<h2>مزامنة من التطبيق</h2><p class="mut">بيرفع درجات وحضور الطلاب المختارين بس. بيانات تليفونك ما بتتغيرش.</p><label>الصف<select id="sg">'+opt('p1','الأول الإعدادي',sg)+opt('g6','السادس الابتدائي',sg)+'</select></label><label>البيانات<select id="src">'+opt('real','بياناتي الحقيقية',src)+opt('demo','التجريبية (للاختبار)',src)+'</select></label>'+
+  (st.length?'<p><b>علّم على اللي ولي أمره موافق:</b></p><div>'+st.map(function(s){return'<label class="chk"><input type="checkbox" class="pk" value="'+esc(s.id)+'"'+(isPicked(s.id)?' checked':'')+'>'+esc(s.name)+'</label>'}).join('')+'</div>'+btn('preview','معاينة','','go'):empty('مفيش طلاب في البيانات دي على الجهاز ده'))+
+  (preview?'<h3>هيحصل على الخادم</h3>'+Object.keys(LBL).map(function(k){return'<div class="ln"><span>'+LBL[k]+'</span><b>'+(+preview[k]||0)+'</b></div>'}).join('')+btn('sync','تأكيد المزامنة','','go'):'')+
+  (done?'<p class="ok" role="status">'+done+'</p>':''))}
+function runSync(dry){var p=payload();if(!p.students.length){busy=false;msg='اختار طالب واحد على الأقل.';draw();return}
+ Api.rpc('sync_from_app',{p:p,dry_run:dry}).then(function(r){if(dry){preview=r;busy=false;draw()}else{preview=null;done='تمت المزامنة '+new Date().toLocaleTimeString('ar-EG');load()}}).catch(fail)}
+document.addEventListener('change',function(e){var t=e.target;
+ if(t.classList.contains('pk')){picked[t.value]=t.checked;if(preview||done){preview=null;done='';draw()}}
+ if(t.id==='sg'||t.id==='src'){if(t.id==='sg')sg=t.value;else src=t.value;picked={};preview=null;done='';draw()}});
 function note(){return msg?'<p class="bad" role="alert">'+esc(msg)+'</p>':''}
 function draw(){paintTheme();
  if(!Api.signedIn()){$('main').innerHTML=card('<h2>دخول المدرس</h2><form id="login" style="display:contents"><label>البريد<input id="em" type="email" autocomplete="username" required></label><label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>'+note()+'<button class="go">دخول</button></form>');return}
- $('main').innerHTML=(secret?card('<h2>بيانات دخول '+esc(secret.name)+'</h2><p>الكود: <b class="m">'+esc(secret.code)+'</b></p><p>كلمة السر المؤقتة: <b class="m">'+esc(secret.password)+'</b></p><p class="mut">بتظهر مرة واحدة. اكتبها دلوقتي.</p>'+btn('hide','تم','','go')):'')+note()+
+ $('main').innerHTML=(secret?card('<h2>بيانات دخول '+esc(secret.name)+'</h2><p>الكود: <b class="m">'+esc(secret.code)+'</b></p><p>كلمة السر المؤقتة: <b class="m">'+esc(secret.password)+'</b></p><p class="mut">بتظهر مرة واحدة. اكتبها دلوقتي.</p>'+btn('hide','تم','','go')):'')+note()+syncCard()+
  card('<h2>الطلاب ('+list.length+')</h2>'+(list.length?list.map(function(s){return'<div class="ln"><div><b>'+esc(s.name)+'</b><div class="mut">'+(s.user_id?'<span class="m">'+esc(s.code)+'</span>'+(s.active?'':' · موقوف'):'بدون حساب')+'</div></div><div class="row">'+(s.user_id?btn('reset','كلمة سر جديدة',s.id)+btn(s.active?'disable':'enable',s.active?'إيقاف':'تفعيل',s.id,s.active?'bad':''):btn('create','إنشاء حساب',s.id,'go'))+'</div></div>'}).join(''):empty('لا يوجد طلاب')))+
  card('<h2>إضافة طالب تجريبي</h2><form id="add" style="display:contents"><label>الاسم<input id="nm" required maxlength="80"></label><label>الصف<select id="gr"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label class="chk"><input type="checkbox" id="ok" required>ولي الأمر موافق</label><button class="go">إضافة</button></form>')+
  card('<h2>إضافة واجب</h2><form id="hw" style="display:contents"><label>العنوان<input id="ht" required maxlength="120"></label><label>الصف<select id="hg"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label>تاريخ التسليم<input id="hd" type="date" required></label><button class="go">إضافة</button></form>')+
@@ -156,7 +212,7 @@ function draw(){paintTheme();
 function fail(e){busy=false;msg=errText(e);draw();scrollTo(0,0)}
 function load(){return Api.rpc('is_teacher').then(function(ok){
   if(ok!==true)return Api.logout().then(function(){msg='الحساب ده مش حساب مدرس.';draw()});
-  return Api.call('/rest/v1/students?select=id,name,code,user_id,active&order=name').then(function(r){list=r;busy=false;draw()})}).catch(fail)}
+  return Api.call('/rest/v1/students?select=id,name,code,user_id,active,grade,legacy_id,guardian_consent_at&order=name').then(function(r){list=r;busy=false;draw()})}).catch(fail)}
 document.addEventListener('submit',function(e){e.preventDefault();if(busy)return;busy=true;msg='';var id=e.target.id;
  if(id==='login')return Api.login($('em').value.trim(),$('pw').value).then(load,fail);
  if(id==='add')return Api.call('/rest/v1/students',{method:'POST',body:{name:$('nm').value.trim(),grade:$('gr').value,legacy_id:'srv-'+Date.now().toString(36),guardian_consent_at:new Date().toISOString().slice(0,10)}}).then(load,fail);
@@ -165,7 +221,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
  if(a==='theme')return setTheme(v);
  if(a==='hide'){secret=null;draw();return}
  if(a==='logout')return Api.logout().then(function(){list=[];secret=null;msg='';draw()});
- if(busy)return;busy=true;msg='';b.disabled=true;var s=list.find(function(x){return x.id===v});
+ if(busy)return;busy=true;msg='';b.disabled=true;
+ if(a==='preview'||a==='sync')return runSync(a==='preview');var s=list.find(function(x){return x.id===v});
  Api.fn('admin-accounts',{action:a,studentId:v}).then(function(r){if(r.password)secret={name:s.name,code:r.code,password:r.password};scrollTo(0,0);return load()},fail)});
 draw();if(Api.signedIn())load();
 </script></body></html>

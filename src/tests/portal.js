@@ -14,6 +14,7 @@ async function open(file){const c=await b.newContext({viewport:{width:360,height
   if(x.endsWith('/is_teacher'))return j(true);
   if(x.endsWith('/change-password')){db.must=false;db.pw=body.password;return j({ok:true})}
   if(x.endsWith('/admin-accounts')){db.students[0].user_id='u1';db.students[0].code='MLAB2';return j({code:'MLAB2',password:'temp12345'})}
+  if(x.endsWith('/sync_from_app'))return j({students_new:body.p.students.length,marks:3,removed:0});
   if(x==='/rest/v1/students'){if(q.method()==='POST'){db.students.push({id:'n',name:body.name,user_id:null,active:true});return r.fulfill({status:201,body:'',headers:{'access-control-allow-origin':'*'}})}return j(u.search.includes('must_change')?[{must_change_password:db.must}]:u.search.includes('select=code')?[{code:'MLAB2'}]:db.students)}
   return j({},404)});
  await p.goto('http://pv.test/');return{c,p,errs,log,db}}
@@ -27,4 +28,13 @@ await test('P2 المدرس: دخول، إضافة بموافقة، إنشاء �
  await p.fill('#nm','طالب تجربة');await p.click('#add button');assert(!t.log.some(l=>l[0]==='POST'&&l[1]==='/rest/v1/students'),'أضاف بدون موافقة');await p.check('#ok');await p.click('#add button');await until(p,'الطلاب (2)');
  await p.click('[data-a=create]');await until(p,'temp12345');await p.click('[data-a=hide]');assert(!(await text(p)).includes('temp12345'));assert.strictEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('mlportal')).length),0);
  assert(t.log.every(l=>l[3].apikey.startsWith('sb_publishable_')));const x=await p.evaluate(()=>document.documentElement.scrollWidth);assert(x<=360);assert.deepStrictEqual(t.errs,[]);await t.c.close()});
+await test('P3 المزامنة: المختارون فقط، معاينة ثم تأكيد، وبيانات الهاتف لا تتغير',async()=>{const t=await open('teacher.html'),p=t.p;
+ const phone=JSON.stringify({real_students:{items:[{id:'a',name:'مختار'},{id:'b',name:'غير مختار'}]},real_tests:{items:[{id:'t',name:'ا',date:'2026-12-01',skills:[{n:'م',m:10}],marks:{a:[7],b:[2]}}]},real_att:{items:[{id:'d',date:'2026-12-02',p:{a:true,b:false}}]},real_exam:{items:[{id:'q',ans:'سر'}]}});
+ await p.evaluate(v=>localStorage.setItem('mathlab',v),phone);await p.fill('#em','a@b.co');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'مزامنة من التطبيق');
+ assert.strictEqual(await p.locator('.pk:checked').count(),0);await p.click('[data-a=preview]');await until(p,'اختار طالب');assert(!t.log.some(l=>l[1].endsWith('/sync_from_app')));
+ await p.check('.pk[value=a]');await p.click('[data-a=preview]');await until(p,'هيحصل على الخادم');await p.click('[data-a=sync]');await until(p,'تمت المزامنة');
+ const calls=t.log.filter(l=>l[1].endsWith('/sync_from_app'));assert.deepStrictEqual(calls.map(c=>c[2].dry_run),[true,false]);const sent=JSON.stringify(calls[1][2]);assert(!sent.includes('غير مختار')&&!sent.includes('سر')&&!sent.includes('"b"'),sent);
+ assert.strictEqual(await p.evaluate(()=>localStorage.getItem('mathlab')),phone);
+ await p.selectOption('#src','demo');assert(await p.locator('.pk').count()>0);await p.locator('.pk').first().check();await p.click('[data-a=preview]');await until(p,'هيحصل على الخادم');const d=t.log.filter(l=>l[1].endsWith('/sync_from_app')).pop()[2].p;assert(d.students[0].id.startsWith('demo:'));
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth)<=360);assert.deepStrictEqual(t.errs,[]);await t.c.close()});
 console.log(res.join('\n'));console.log(res.filter(r=>r[0]==='P').length+'/'+res.length);await b.close()})();

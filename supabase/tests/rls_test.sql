@@ -56,5 +56,20 @@ delete from public.students; delete from public.tests; delete from public.sessio
 select public.import_backup(e, false) is not null from bk \g /dev/null
 insert into results select 'B1 نسخة ثم استعادة على قاعدة فاضية تطابق الأصل', (public.export_backup('p1') - 'exportedAt') = (bk.e - 'exportedAt') and jsonb_array_length(bk.e->'homework')=1 and jsonb_array_length(bk.e->'accounts')=2 from bk;
 reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+create function pg_temp.ph(m jsonb, present boolean) returns jsonb language sql as $$ select jsonb_build_object('grade','p1',
+ 'students', '[{"id":"n1","name":"جديد"}]'::jsonb, 'tests', jsonb_build_array(jsonb_build_object('id','nt','name','ا','date','2026-12-01','skills','[{"n":"م","m":10}]'::jsonb,'marks',m)),
+ 'att', jsonb_build_array(jsonb_build_object('id','na','date','2026-12-20','p',jsonb_build_object('n1',present,'s2',true)))) $$;
+insert into results select 'Y1 المعاينة لا تكتب', (public.sync_from_app(pg_temp.ph('{"n1":[5],"s2":[9]}',true))->>'students_new')='1' and not exists(select 1 from public.students where legacy_id='n1');
+insert into results select 'Y2 يرفع المختارين فقط', r->>'marks'='1' and r->>'attendance'='1' from public.sync_from_app(pg_temp.ph('{"n1":[5],"s2":[9]}',true), false) r;
+create temp table y3 as select public.sync_from_app(pg_temp.ph('{"n1":[8]}',false), false) r;
+insert into results select 'Y3 التعديل على الهاتف يصل للخادم', r->>'marks'='1' and r->>'attendance'='1' and r->>'students_new'='0'
+  and (select scores from public.marks m join public.tests t on t.id=m.test_id where t.legacy_id='nt')='[8]' from y3;
+insert into results select 'Y4 لا تغيير = صفر، ودرجة ممسوحة تتشال لطالبها فقط', a->>'marks'='0' and a->>'removed'='0' and b->>'removed'='1' and (select count(*) from public.students where legacy_id in ('s1','s2','n1'))=3
+  from (select public.sync_from_app(pg_temp.ph('{"n1":[8]}',false), false) a) x, lateral (select public.sync_from_app(pg_temp.ph('{}',false), false) b where x.a is not null) y;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+do $$ begin perform public.sync_from_app('{"grade":"p1"}'); insert into results values ('Y5 الطالب لا يزامن', false);
+exception when raise_exception then insert into results values ('Y5 الطالب لا يزامن', true); end $$;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;

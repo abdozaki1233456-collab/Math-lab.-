@@ -182,7 +182,7 @@ var Api=(function(){
   rpc:function(n,a){return call('/rest/v1/rpc/'+n,{method:'POST',body:a||{}})},
   fn:function(n,b){return call('/functions/v1/'+n,{method:'POST',body:b})}};
 })();
-function errText(e){var c=e&&e.code;return c==='network'?'مفيش اتصال بالنت.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
+function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوصل للخادم. اتأكد من النت، ولو شغال يبقى الخدمة دي مش متفعلة على Supabase.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='PGRST202'?'لازم تشغل ملف المزامنة على Supabase الأول.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
 /* دخول الطالب: كود + كلمة سر، وتغيير المؤقتة أول مرة */
 var view='login',msg='',temp='';
 var mail=function(c){return c.trim().toLowerCase()+'@students.mathlab.invalid'};
