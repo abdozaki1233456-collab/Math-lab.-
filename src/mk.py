@@ -14,12 +14,12 @@ app=rep(app,"render();boot();","""function backupNote(){var d=null;try{d=localSt
 render();boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});""")
 body=body.replace('<main ','<p class="mut" id="bk"></p>\n<main ')
-html=('<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>MATH LAB</title><meta name="theme-color" content="#1457a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">\n'
+html=('<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>MATH LAB</title><meta name="theme-color" content="#1457a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">\n<script>try{var t=localStorage.getItem(\'mathlab_theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t)}catch(e){}</script>\n'
  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">\n'+css.replace('<style>','<style>\nbody{margin:0}')+'\n</head><body>'+body+'\n<script>\n'+seed+app+'\n</script></body></html>')
 open('pwa/index.html','w').write(html)
 import json
 json.dump({"name":"MATH LAB","short_name":"MATH LAB","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#f2f6fb","theme_color":"#1457a8","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-open('pwa/sw.js','w').write("""var C='mathlab-v7',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+open('pwa/sw.js','w').write("""var C='mathlab-v8',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mathlab-')===0&&k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 /* من النت أولاً عشان التحديثات توصل، ومن المخزن لو مفيش نت */
