@@ -15,7 +15,7 @@ function stat(v,l){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>
 function hwRow(h){return row(h.title,'التسليم '+day(h.due),h.done?chip('تم','ok'):chip('مطلوب','warn'))}
 function exRow(e){var done=typeof e.score==='number';return row(e.title,day(e.date),done?'<b class="score"><bdi dir="ltr">'+esc(e.score)+' / '+esc(e.max)+'</bdi></b>':chip('قادم','warn'))}
 var V={
- home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
+ home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
   return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>واجبات مطلوبة</h2>'+(due.length?due.slice(0,3).map(hwRow).join('')+btn('tab','كل الواجبات','hw'):empty('مفيش واجبات مطلوبة')))+

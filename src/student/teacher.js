@@ -1,5 +1,8 @@
 /* لوحة صغيرة لحسابات الطلاب. الصلاحية تتحقق في الخادم (RLS ودالة admin-accounts). */
 var list=[],msg='',secret=null,busy=false;
+var hws=[],tests=[],hwSel='',hwDone={};
+var GR={p1:'الأول الإعدادي',g6:'السادس الابتدائي'};
+var gradeOpts='<option value="p1">'+GR.p1+'</option><option value="g6">'+GR.g6+'</option>';
 /* المزامنة: تقرأ بيانات تطبيق المدرس من نفس الجهاز (قراءة فقط) وترفع الطلاب المختارين */
 var sg='p1',src='real',picked={},preview=null,done='';
 function local(k){var d={};try{d=JSON.parse(localStorage.getItem('mathlab'))||{}}catch(e){}
@@ -29,28 +32,42 @@ function backup(){Promise.all(['p1','g6'].map(function(g){return Api.rpc('export
  a.href=u;a.download='mathlab-backup-'+day+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
  busy=false;draw();toast('اتجهزت النسخة. هتلاقيها في التنزيلات')}).catch(fail)}
 function backupCard(){return card('<h2>نسخة احتياطية</h2><p class="mut">بتنزّل اللي على الخادم في ملف. الملف فيه أسماء ودرجات، فاحفظه عندك ومتبعتوش لحد.</p>'+btn('backup','تنزيل نسخة','','go'))}
+/* الواجبات: اختار واجب وعلّم على اللي سلّم؛ كل علامة بتتحفظ لوحدها */
+function hwCard(){var h=hws.find(function(x){return x.id===hwSel}),st=h?list.filter(function(s){return s.grade===h.grade}):[];
+ return card('<h2>تسليم الواجب</h2>'+(hws.length?'<label>الواجب<select id="hs"><option value="">اختار واجب</option>'+hws.map(function(x){return'<option value="'+x.id+'"'+(x.id===hwSel?' selected':'')+'>'+esc(x.title)+' · '+GR[x.grade]+' · '+esc(x.due)+'</option>'}).join('')+'</select></label>'+
+  (h?(st.length?'<p class="mut">علّم على اللي سلّم. بيتحفظ على طول.</p><div>'+st.map(function(s){return'<label class="chk"><input type="checkbox" class="hwk" value="'+s.id+'"'+(hwDone[s.id]?' checked':'')+'>'+esc(s.name)+'</label>'}).join('')+'</div>':empty('مفيش طلاب في الصف ده')):''):empty('لا توجد واجبات بعد')))}
+function testCard(){return card('<h2>اختبار قادم</h2><p class="mut">بيظهر لطلاب الصف كموعد. لما تسجل درجاته في التطبيق وتعمل مزامنة، دوس «إخفاء» هنا علشان ما يتكررش.</p><form id="tst" style="display:contents"><label>الاسم<input id="tn" required maxlength="120"></label><label>الصف<select id="tg">'+gradeOpts+'</select></label><label>التاريخ<input id="td" type="date" required></label><label>الدرجة النهائية<input id="tm" type="number" inputmode="numeric" min="1" max="1000" required></label><button class="go">نشر الموعد</button></form>'+
+  tests.map(function(t){return'<div class="ln"><div><b>'+esc(t.name)+'</b><div class="mut">'+GR[t.grade]+' · '+esc(t.date)+'</div></div>'+btn('unpub','إخفاء',t.id,'bad')+'</div>'}).join(''))}
+function loadDone(){hwDone={};if(!hwSel){draw();return Promise.resolve()}var id=hwSel;
+ return Api.call('/rest/v1/homework_status?select=student_id,done&homework_id=eq.'+id).then(function(r){if(id!==hwSel)return;hwDone={};r.forEach(function(x){hwDone[x.student_id]=x.done});draw()}).catch(fail)}
+document.addEventListener('change',function(e){var t=e.target;
+ if(t.id==='hs'){hwSel=t.value;msg='';return loadDone()}
+ if(!t.classList.contains('hwk'))return;var v=t.checked,s=t.value;t.disabled=true;
+ Api.call('/rest/v1/homework_status?on_conflict=homework_id,student_id',{method:'POST',prefer:'resolution=merge-duplicates',body:{homework_id:hwSel,student_id:s,done:v}}).then(function(){hwDone[s]=v;t.disabled=false;toast('اتحفظ')},fail)});
 function note(){return msg?'<p class="bad" role="alert">'+esc(msg)+'</p>':''}
 function draw(){paintTheme();
  if(!Api.signedIn()){$('main').innerHTML=card('<h2>دخول المدرس</h2><form id="login" style="display:contents"><label>البريد<input id="em" type="email" autocomplete="username" required></label><label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>'+note()+'<button class="go">دخول</button></form>');return}
  $('main').innerHTML=(secret?card('<h2>بيانات دخول '+esc(secret.name)+'</h2><p>الكود: <b class="m">'+esc(secret.code)+'</b></p><p>كلمة السر المؤقتة: <b class="m">'+esc(secret.password)+'</b></p><p class="mut">بتظهر مرة واحدة. اكتبها دلوقتي.</p>'+btn('hide','تم','','go')):'')+note()+syncCard()+backupCard()+
  card('<h2>الطلاب ('+list.length+')</h2>'+(list.length?list.map(function(s){return'<div class="ln"><div><b>'+esc(s.name)+'</b><div class="mut">'+(s.user_id?'<span class="m">'+esc(s.code)+'</span>'+(s.active?'':' · موقوف'):'بدون حساب')+'</div></div><div class="row">'+(s.user_id?btn('reset','كلمة سر جديدة',s.id)+btn(s.active?'disable':'enable',s.active?'إيقاف':'تفعيل',s.id,s.active?'bad':''):btn('create','إنشاء حساب',s.id,'go'))+'</div></div>'}).join(''):empty('لا يوجد طلاب')))+
  card('<h2>إضافة طالب تجريبي</h2><form id="add" style="display:contents"><label>الاسم<input id="nm" required maxlength="80"></label><label>الصف<select id="gr"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label class="chk"><input type="checkbox" id="ok" required>ولي الأمر موافق</label><button class="go">إضافة</button></form>')+
- card('<h2>إضافة واجب</h2><form id="hw" style="display:contents"><label>العنوان<input id="ht" required maxlength="120"></label><label>الصف<select id="hg"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label>تاريخ التسليم<input id="hd" type="date" required></label><button class="go">إضافة</button></form>')+
+ card('<h2>إضافة واجب</h2><form id="hw" style="display:contents"><label>العنوان<input id="ht" required maxlength="120"></label><label>الصف<select id="hg"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label>تاريخ التسليم<input id="hd" type="date" required></label><button class="go">إضافة</button></form>')+hwCard()+testCard()+
  btn('logout','تسجيل الخروج','')}
 function fail(e){busy=false;msg=errText(e);draw();scrollTo(0,0)}
 function load(){return Api.rpc('is_teacher').then(function(ok){
   if(ok!==true)return Api.logout().then(function(){msg='الحساب ده مش حساب مدرس.';draw()});
-  return Api.call('/rest/v1/students?select=id,name,code,user_id,active,grade,legacy_id,guardian_consent_at&order=name').then(function(r){list=r;busy=false;draw()})}).catch(fail)}
+  return Api.call('/rest/v1/students?select=id,name,code,user_id,active,grade,legacy_id,guardian_consent_at&order=name').then(function(r){list=r;return Promise.all([Api.call('/rest/v1/homework?select=id,title,grade,due&order=due.desc'),Api.call('/rest/v1/tests?select=id,name,grade,date&published=eq.true&order=date')]).then(function(x){hws=x[0];tests=x[1];busy=false;draw()})})}).catch(fail)}
 document.addEventListener('submit',function(e){e.preventDefault();if(busy)return;busy=true;msg='';var id=e.target.id;
  if(id==='login')return Api.login($('em').value.trim(),$('pw').value).then(load,fail);
  if(id==='add')return Api.call('/rest/v1/students',{method:'POST',body:{name:$('nm').value.trim(),grade:$('gr').value,legacy_id:'srv-'+Date.now().toString(36),guardian_consent_at:new Date().toISOString().slice(0,10)}}).then(load,fail);
- if(id==='hw')return Api.call('/rest/v1/homework',{method:'POST',body:{title:$('ht').value.trim(),grade:$('hg').value,due:$('hd').value}}).then(function(){busy=false;e.target.reset();toast('تم حفظ الواجب')},fail)});
+ if(id==='hw')return Api.call('/rest/v1/homework',{method:'POST',body:{title:$('ht').value.trim(),grade:$('hg').value,due:$('hd').value}}).then(function(){return load().then(function(){toast('تم حفظ الواجب')})},fail);
+ if(id==='tst')return Api.call('/rest/v1/tests',{method:'POST',body:{name:$('tn').value.trim(),grade:$('tg').value,date:$('td').value,legacy_id:'srv-'+Date.now().toString(36),skills:[{n:'الاختبار',m:+$('tm').value}],published:true}}).then(function(){return load().then(function(){toast('الموعد اتنشر')})},fail)});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a==='theme')return setTheme(v);
  if(a==='hide'){secret=null;draw();return}
- if(a==='logout')return Api.logout().then(function(){list=[];secret=null;msg='';draw()});
+ if(a==='logout')return Api.logout().then(function(){list=[];hws=[];tests=[];hwSel='';hwDone={};secret=null;msg='';draw()});
  if(busy)return;busy=true;msg='';b.disabled=true;
  if(a==='backup')return backup();
+ if(a==='unpub')return Api.call('/rest/v1/tests?id=eq.'+v,{method:'PATCH',body:{published:false}}).then(load,fail);
  if(a==='preview'||a==='sync')return runSync(a==='preview');var s=list.find(function(x){return x.id===v});
  Api.fn('admin-accounts',{action:a,studentId:v}).then(function(r){if(r.password)secret={name:s.name,code:r.code,password:r.password};scrollTo(0,0);return load()},fail)});
 draw();if(Api.signedIn())load();
