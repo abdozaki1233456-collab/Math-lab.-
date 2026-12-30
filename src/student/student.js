@@ -26,17 +26,18 @@ var V={
  res:function(){var a=avg();return card('<h2>متوسطي: '+(a===null?'—':a+'%')+'</h2>'+graded().map(function(e){return bar(e.title,Math.round(e.score/e.max*100))}).join(''))+
   (S.skills.length?card('<h2>المهارات</h2>'+S.skills.map(function(s){return bar(s.name,s.pct)}).join('')):'')+
   card('<h2>سجل الحضور</h2>'+(S.attendance.length?S.attendance.slice().sort(byDate('date')).reverse().map(function(x){return'<div class="ln">'+day(x.date)+chip(x.present?'حاضر':'غائب',x.present?'ok':'no')+'</div>'}).join(''):empty('لا يوجد تسجيل حضور')))},
- me:function(){return card(row(S.profile.name,'كود الطالب '+day(S.profile.code))+row('الصف',esc(S.profile.grade)))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))}
+ me:function(){return card(row(S.profile.name,'كود الطالب '+day(S.profile.code))+row('الصف',esc(S.profile.grade)))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.signOut?btn('logout','تسجيل الخروج','','bad'):'')}
 };
 function render(){
  $('nav').hidden=$('me').hidden=!S;
+ if(!S&&window.authView){window.authView();paintTheme();return}
  if(!S){$('main').innerHTML=card(empty('حساب الطالب لم يُفعّل بعد','تسجيل الدخول هيشتغل بعد ربط التطبيق بقاعدة بيانات آمنة.'));paintTheme();return}
  $('nav').innerHTML=NAV.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>'}).join('');
  $('me').setAttribute('aria-pressed',tab==='me');
  $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':''))+V[tab]();paintTheme()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='theme'){setTheme(b.dataset.v);return}
- var v=b.dataset.v;if(v!==tab){location.hash=v==='home'?'':v}});
+ if(b.dataset.a!=='tab')return;var v=b.dataset.v;if(v!==tab){location.hash=v==='home'?'':v}});
 /* التنقل بالرابط، فزر الرجوع في الموبايل يشتغل */
 function route(){var h=location.hash.slice(1);tab=S&&V[h]?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 window.addEventListener('hashchange',route);route();

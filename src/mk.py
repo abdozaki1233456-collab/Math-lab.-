@@ -19,11 +19,11 @@ html=('<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><m
 open('pwa/index.html','w').write(html)
 import json
 json.dump({"name":"MATH LAB","short_name":"MATH LAB","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#f2f6fb","theme_color":"#1457a8","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-open('pwa/sw.js','w').write("""var C='mathlab-v8',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+open('pwa/sw.js','w').write("""var C='mathlab-v9',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mathlab-')===0&&k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 /* من النت أولاً عشان التحديثات توصل، ومن المخزن لو مفيش نت */
-self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(function(r){if(r.ok||r.type==='opaque'){var k=r.clone();caches.open(C).then(function(c){c.put(e.request,k)})}return r}).catch(function(){return caches.open(C).then(function(c){return c.match(e.request,{ignoreSearch:true})})}))});
+self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;if(e.request.headers.has('apikey')||e.request.headers.has('authorization'))return;e.respondWith(fetch(e.request).then(function(r){if(r.ok||r.type==='opaque'){var k=r.clone();caches.open(C).then(function(c){c.put(e.request,k)})}return r}).catch(function(){return caches.open(C).then(function(c){return c.match(e.request,{ignoreSearch:true})})}))});
 """)
 f=[p for p in glob.glob('/usr/share/fonts/**/*.ttf',recursive=True) if 'DejaVuSans-Bold' in p or 'LiberationSans-Bold' in p][0]
 for s in (192,512):

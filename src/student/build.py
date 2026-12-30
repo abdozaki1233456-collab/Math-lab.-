@@ -34,3 +34,16 @@ page=lambda b:'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf
 open(os.path.join(out,'demo.html'),'w',encoding='utf-8').write(page(build(True)))
 open(os.path.join(out,'empty.html'),'w',encoding='utf-8').write(page(build(False)))
 open(os.path.join(out,'preview.html'),'w',encoding='utf-8').write(build(True,'mlpreview'))
+
+# صفحات الربط الحقيقي بـ Supabase (portal/)
+P=os.path.join(D,'..','..','portal')
+if '--portal' in sys.argv:
+    os.makedirs(P,exist_ok=True)
+    full=lambda b:'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">'+b.replace('<div class="wrap">','</head><body><div class="wrap">',1)+'</body></html>'
+    api=rd('api.js')
+    mark=lambda f:'window.TEACHER=%s;\n'%f
+    student=build(False).replace('\n/* واجهة الطالب.','\n'+mark('false')+api+rd('auth.js')+'\n/* واجهة الطالب.')+'\n<script>if(Api.signedIn())loadPortal();</script>'
+    open(os.path.join(P,'student.html'),'w',encoding='utf-8').write(full(student))
+    teacher=('<title>لوحة حسابات الطلاب</title>'+css+'<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header>'
+      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+api+rd('teacher.js')+'</script>')
+    open(os.path.join(P,'teacher.html'),'w',encoding='utf-8').write(full(teacher))
