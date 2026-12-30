@@ -15,6 +15,7 @@ async function open(file){const c=await b.newContext({viewport:{width:360,height
   if(x.endsWith('/change-password')){db.must=false;db.pw=body.password;return j({ok:true})}
   if(x.endsWith('/admin-accounts')){db.students[0].user_id='u1';db.students[0].code='MLAB2';return j({code:'MLAB2',password:'temp12345'})}
   if(x.endsWith('/sync_from_app'))return j({students_new:body.p.students.length,marks:3,removed:0});
+  if(x.endsWith('/export_backup'))return j({grade:body.g,students:[{id:body.g+'-s',name:'وهمي'}]});
   if(x==='/rest/v1/students'){if(q.method()==='POST'){db.students.push({id:'n',name:body.name,user_id:null,active:true});return r.fulfill({status:201,body:'',headers:{'access-control-allow-origin':'*'}})}return j(u.search.includes('must_change')?[{must_change_password:db.must}]:u.search.includes('select=code')?[{code:'MLAB2'}]:db.students)}
   return j({},404)});
  await p.goto('http://pv.test/');return{c,p,errs,log,db}}
@@ -37,4 +38,7 @@ await test('P3 المزامنة: المختارون فقط، معاينة ثم �
  assert.strictEqual(await p.evaluate(()=>localStorage.getItem('mathlab')),phone);
  await p.selectOption('#src','demo');assert(await p.locator('.pk').count()>0);await p.locator('.pk').first().check();await p.click('[data-a=preview]');await until(p,'هيحصل على الخادم');const d=t.log.filter(l=>l[1].endsWith('/sync_from_app')).pop()[2].p;assert(d.students[0].id.startsWith('demo:'));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth)<=360);assert.deepStrictEqual(t.errs,[]);await t.c.close()});
+await test('P4 نسخة احتياطية: الصفان في ملف واحد',async()=>{const t=await open('teacher.html'),p=t.p;await p.fill('#em','a@b.co');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'تنزيل نسخة');
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-a=backup]')]);assert(/^mathlab-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()));
+ const f=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));assert.deepStrictEqual(f.grades.map(g=>g.grade),['p1','g6']);assert.deepStrictEqual(t.errs,[]);await t.c.close()});
 console.log(res.join('\n'));console.log(res.filter(r=>r[0]==='P').length+'/'+res.length);await b.close()})();

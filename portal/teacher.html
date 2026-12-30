@@ -201,10 +201,16 @@ function runSync(dry){var p=payload();if(!p.students.length){busy=false;msg='ا�
 document.addEventListener('change',function(e){var t=e.target;
  if(t.classList.contains('pk')){picked[t.value]=t.checked;if(preview||done){preview=null;done='';draw()}}
  if(t.id==='sg'||t.id==='src'){if(t.id==='sg')sg=t.value;else src=t.value;picked={};preview=null;done='';draw()}});
+/* نسخة احتياطية: تنزيل كل بيانات الخادم للصفين في ملف واحد (قراءة فقط) */
+function backup(){Promise.all(['p1','g6'].map(function(g){return Api.rpc('export_backup',{g:g})})).then(function(r){
+ var day=new Date().toLocaleDateString('en-CA'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'MATH LAB',type:'server-backup',exportedAt:new Date().toISOString(),grades:r},null,1)],{type:'application/json'})),a=document.createElement('a');
+ a.href=u;a.download='mathlab-backup-'+day+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
+ busy=false;draw();toast('اتجهزت النسخة. هتلاقيها في التنزيلات')}).catch(fail)}
+function backupCard(){return card('<h2>نسخة احتياطية</h2><p class="mut">بتنزّل اللي على الخادم في ملف. الملف فيه أسماء ودرجات، فاحفظه عندك ومتبعتوش لحد.</p>'+btn('backup','تنزيل نسخة','','go'))}
 function note(){return msg?'<p class="bad" role="alert">'+esc(msg)+'</p>':''}
 function draw(){paintTheme();
  if(!Api.signedIn()){$('main').innerHTML=card('<h2>دخول المدرس</h2><form id="login" style="display:contents"><label>البريد<input id="em" type="email" autocomplete="username" required></label><label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>'+note()+'<button class="go">دخول</button></form>');return}
- $('main').innerHTML=(secret?card('<h2>بيانات دخول '+esc(secret.name)+'</h2><p>الكود: <b class="m">'+esc(secret.code)+'</b></p><p>كلمة السر المؤقتة: <b class="m">'+esc(secret.password)+'</b></p><p class="mut">بتظهر مرة واحدة. اكتبها دلوقتي.</p>'+btn('hide','تم','','go')):'')+note()+syncCard()+
+ $('main').innerHTML=(secret?card('<h2>بيانات دخول '+esc(secret.name)+'</h2><p>الكود: <b class="m">'+esc(secret.code)+'</b></p><p>كلمة السر المؤقتة: <b class="m">'+esc(secret.password)+'</b></p><p class="mut">بتظهر مرة واحدة. اكتبها دلوقتي.</p>'+btn('hide','تم','','go')):'')+note()+syncCard()+backupCard()+
  card('<h2>الطلاب ('+list.length+')</h2>'+(list.length?list.map(function(s){return'<div class="ln"><div><b>'+esc(s.name)+'</b><div class="mut">'+(s.user_id?'<span class="m">'+esc(s.code)+'</span>'+(s.active?'':' · موقوف'):'بدون حساب')+'</div></div><div class="row">'+(s.user_id?btn('reset','كلمة سر جديدة',s.id)+btn(s.active?'disable':'enable',s.active?'إيقاف':'تفعيل',s.id,s.active?'bad':''):btn('create','إنشاء حساب',s.id,'go'))+'</div></div>'}).join(''):empty('لا يوجد طلاب')))+
  card('<h2>إضافة طالب تجريبي</h2><form id="add" style="display:contents"><label>الاسم<input id="nm" required maxlength="80"></label><label>الصف<select id="gr"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label class="chk"><input type="checkbox" id="ok" required>ولي الأمر موافق</label><button class="go">إضافة</button></form>')+
  card('<h2>إضافة واجب</h2><form id="hw" style="display:contents"><label>العنوان<input id="ht" required maxlength="120"></label><label>الصف<select id="hg"><option value="p1">الأول الإعدادي</option><option value="g6">السادس الابتدائي</option></select></label><label>تاريخ التسليم<input id="hd" type="date" required></label><button class="go">إضافة</button></form>')+
@@ -222,6 +228,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
  if(a==='hide'){secret=null;draw();return}
  if(a==='logout')return Api.logout().then(function(){list=[];secret=null;msg='';draw()});
  if(busy)return;busy=true;msg='';b.disabled=true;
+ if(a==='backup')return backup();
  if(a==='preview'||a==='sync')return runSync(a==='preview');var s=list.find(function(x){return x.id===v});
  Api.fn('admin-accounts',{action:a,studentId:v}).then(function(r){if(r.password)secret={name:s.name,code:r.code,password:r.password};scrollTo(0,0);return load()},fail)});
 draw();if(Api.signedIn())load();
