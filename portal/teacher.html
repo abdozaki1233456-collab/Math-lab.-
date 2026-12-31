@@ -160,8 +160,8 @@ function demoSeed(){
  return{students:st,tests:tests,att:att,exam:exam,preps:prep}}
 
 function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
-function mathQ(t){var C='[A-Za-z0-9(){}|−+×÷=<>\\/.,%∈∉⊂⊄∪∩ϕ]';
- return esc(t).replace(new RegExp(C+'+(?: '+C+'+)*','g'),function(m){return/[A-Za-z−+×÷=|{∈∉⊂∪∩\/]/.test(m)?(m.length<=18?'<span style="white-space:nowrap">'+ltr(m)+'</span>':ltr(m)):m})}
+function mathQ(t){var C='[A-Za-z0-9(){}|−+×÷=<>\\/.,%∈∉⊂⊄∪∩ϕ∠°⊥≤≥²]';
+ return esc(t).replace(new RegExp(C+'+(?: '+C+'+)*','g'),function(m){return/[A-Za-z−+×÷=|{∈∉⊂∪∩\/∠°≤≥]|\(\d|\d, /.test(m)?(m.length<=18?'<span style="white-space:nowrap">'+ltr(m)+'</span>':ltr(m)):m})}
 function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
 
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
