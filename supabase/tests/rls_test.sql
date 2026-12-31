@@ -104,5 +104,43 @@ insert into results select 'P5 كلمة مؤقتة: لا خطط', (select count(
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 insert into results select 'P6 المدرس يرى الكل وما اتمسحش حاجة', (select count(*) from public.study_plans)=2 and (select count(*) from public.plan_notes)=2;
 reset role;
+-- XP: بيانات خاصة بالاختبار (الاختبارات السابقة مسحت البيانات)
+reset role;
+delete from public.students; delete from public.tests; delete from public.sessions; delete from public.homework;
+insert into public.students(grade,legacy_id,name,code,user_id,guardian_consent_at,must_change_password) values
+ ('p1','s1','أ','X1','00000000-0000-0000-0000-000000000002','2026-12-30',false),('p1','s2','ب','X2','00000000-0000-0000-0000-000000000003','2026-12-30',true);
+insert into public.tests(grade,legacy_id,name,date,skills) values ('p1','t1','ا1','2026-12-01','[{"n":"م","m":10},{"n":"ح","m":10}]');
+insert into public.marks select t.id,s.id,'[9,null]' from public.tests t, public.students s where s.legacy_id='s1';
+insert into public.sessions(grade,legacy_id,date) values ('p1','a1','2026-12-20');
+insert into public.attendance select x.id,s.id,true from public.sessions x, public.students s where s.legacy_id='s1';
+insert into public.homework(grade,title,due) values ('p1','واجب','2027-01-03');
+-- XP: الطالب 2 (s1): اختبار t1 بدرجة 9/10، حضور حصة؛ بدون دروس أو واجبات بعد
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'X1 النقاط من الأنشطة الحقيقية', x->>'total'='50' and x->'items'->'test'->>'points'='15' and x->'items'->'high'->>'points'='25' and x->'items'->'attendance'->>'points'='10' from public.my_xp() x;
+do $$ declare n int; begin
+  begin update public.xp_rules set value=1000; get diagnostics n = row_count; exception when insufficient_privilege then n:=0; end;
+  insert into results values ('X2 الطالب لا يغيّر القواعد', n=0 and (select value from public.xp_rules where key='test')=15);
+  begin insert into public.xp_rules values ('test',999) on conflict (key) do update set value=999; insert into results values ('X3 الطالب لا يضيف قاعدة', false);
+  exception when insufficient_privilege then insert into results values ('X3 الطالب لا يضيف قاعدة', true); end;
+  begin perform public.xp_all(); insert into results values ('X4 لا يرى نقاط غيره', false);
+  exception when raise_exception then insert into results values ('X4 لا يرى نقاط غيره', true); end;
+  begin perform app.xp(auth.uid()); insert into results values ('X5 دالة الحساب الداخلية مقفولة', false);
+  exception when insufficient_privilege then insert into results values ('X5 دالة الحساب الداخلية مقفولة', true); end;
+  begin insert into public.quiz_attempts(student_id,lesson,score,total,answers) select id,'l1-1',5,5,'[]' from public.students where user_id=auth.uid(); insert into results values ('X6 لا يكتب محاولة بنفسه', false);
+  exception when insufficient_privilege then insert into results values ('X6 لا يكتب محاولة بنفسه', true); end;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into results select 'X7 كلمة مؤقتة: لا نقاط', public.my_xp() is null;
+reset role;
+-- محاولتان ناجحتان لنفس الدرس + واجب متسلم
+insert into public.quiz_attempts(student_id,lesson,score,total,answers) select id,'l1-1',s,5,'[]' from public.students, unnest(array[3,4]) s where legacy_id='s1';
+insert into public.homework_status select h.id, s.id, true from public.homework h, public.students s where h.grade='p1' and s.legacy_id='s1' on conflict (homework_id,student_id) do update set done=true;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'X8 الدرس يتحسب مرة واحدة والواجب يضاف', x->>'total'='80' and x->'items'->'lesson'->>'n'='1' and x->'items'->'homework'->>'n'='1' from public.my_xp() x;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+update public.xp_rules set value=0 where key='attendance';
+insert into results select 'X9 المدرس يتحكم ويرى الكل', (select count(*) from jsonb_object_keys(a))=2 and a->(select id::text from public.students where legacy_id='s1')->>'total'='70' from public.xp_all() a;
+do $$ begin begin update public.xp_rules set value=0 where key='high_pct'; insert into results values ('X10 قيمة غير منطقية مرفوضة', false); exception when check_violation then insert into results values ('X10 قيمة غير منطقية مرفوضة', true); end; end $$;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;

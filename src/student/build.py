@@ -28,7 +28,7 @@ exams:[{title:'اختبار التناسب',date:'2027-01-06',max:20,score:null}
 attendance:[{date:'2026-12-23',present:true},{date:'2026-12-27',present:false}],
 skills:[{name:'مفهوم التناسب',pct:85},{name:'حل التناسب',pct:60}]};'''
 def build(with_demo,key='mathlab'):
-    js=data+'\n'+shared.replace('mathlab_theme',key+'_theme')+'\n'+(demo if with_demo else '')+'\nIC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";\n'+rd('student.js')
+    js=data+'\n'+shared.replace('mathlab_theme',key+'_theme')+'\n'+(demo if with_demo else '')+'\nIC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";\n'+rd('xp.js')+rd('student.js')
     body='''<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حساب الطالب</p></div><div class="tools"><button type="button" id="me" data-a="tab" data-v="me">ملفي</button><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></div></header>
 '''+('<div class="demo">معاينة ببيانات تجريبية، وليست حساب طالب حقيقي</div>\n' if with_demo else '')+'''<div id="toast" hidden></div><nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>'''
     return '<title>واجهة طالب Math Lab</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+css+'\n'+body+'\n<script>\n'+js+'\n</script>'
@@ -46,8 +46,8 @@ if '--portal' in sys.argv:
     full=lambda b:'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">'+b.replace('<div class="wrap">','</head><body><div class="wrap">',1)+'</body></html>'
     api=rd('api.js')
     mark=lambda f:'window.TEACHER=%s;\n'%f
-    student=build(False).replace('\n/* واجهة الطالب.','\n'+mark('false')+api+rd('auth.js')+'\n/* واجهة الطالب.')+'\n<script>if(Api.signedIn())loadPortal();</script>'
+    student=build(False).replace('\n/* واجهة الطالب.','\n'+mark('false')+api+rd('xp.js')+rd('auth.js')+'\n/* واجهة الطالب.')+'\n<script>if(Api.signedIn())loadPortal();</script>'
     open(os.path.join(P,'student.html'),'w',encoding='utf-8').write(full(student))
     teacher=('<title>لوحة حسابات الطلاب</title>'+css+'<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header>'
-      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+data+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('track.js')+rd('teacher.js')+'</script>')
+      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+data+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('xp.js')+rd('track.js')+rd('teacher.js')+'</script>')
     open(os.path.join(P,'teacher.html'),'w',encoding='utf-8').write(full(teacher))

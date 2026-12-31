@@ -58,11 +58,15 @@ function certImage(u){var c=document.createElement('canvas');c.width=1200;c.heig
  return c.toDataURL('image/png')}
 function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}
+/* المستوى والنقاط: لو ملف 005 لسه ما اتشغلش الكارت ما بيظهرش */
+function xpCard(){var x=S.xp;if(!x)return'';var t=+x.total||0,l=level(t);
+ return card('<div class="ln" style="border:0;padding:0"><h2>المستوى '+l.n+'</h2><b class="score">'+ltr(t+' XP')+'</b></div>'+bar('للمستوى '+(l.n+1)+': باقي '+(l.next-t)+' نقطة',l.pct)+
+  '<details><summary>نقاطي جت منين؟</summary>'+Object.keys(XPK).map(function(k){var i=x.items&&x.items[k]||{};return row(XPK[k],'العدد '+(+i.n||0),'<b>'+ltr(+i.points||0)+'</b>')}).join('')+'</details>')}
 var V={
  quiz:function(){return quizView()},
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+xpCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
@@ -94,6 +98,6 @@ function route(){var h=location.hash.slice(1);var m2=/^(q|cert)-([\w-]+)$/.exec(
  if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 document.addEventListener('submit',function(e){if(e.target.id!=='quiz')return;e.preventDefault();var f=e.target,b=f.querySelector('button'),id=QZ.id;b.disabled=true;
  var a=QZ.data.questions.map(function(q,i){return+f.querySelector('[name=q'+i+']:checked').value});
- Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Api.rpc('quiz_portal').then(function(p){S.quiz=p||{};if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
+ Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Promise.all([Api.rpc('quiz_portal'),Api.rpc('my_xp').catch(function(){return S.xp})]).then(function(z){S.quiz=z[0]||{};S.xp=z[1];if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a=again]');if(b){openQuiz(QZ.id);render();scrollTo(0,0)}});
 window.addEventListener('hashchange',route);route();

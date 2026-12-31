@@ -169,6 +169,9 @@ var IC={sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4 12H2M22 12h-2M5 
 function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[n]+'"/></svg>'}
 
 IC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";
+/* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
+var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص'};
+function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 window.TEACHER=false;
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
 var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
@@ -195,6 +198,9 @@ var Api=(function(){
   fn:function(n,b){return call('/functions/v1/'+n,{method:'POST',body:b})}};
 })();
 function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوصل للخادم. اتأكد من النت، ولو شغال يبقى الخدمة دي مش متفعلة على Supabase.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='PGRST202'?'لازم تشغل ملف المزامنة على Supabase الأول.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
+/* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
+var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص'};
+function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 /* دخول الطالب: كود + كلمة سر، وتغيير المؤقتة أول مرة */
 var view='login',msg='',temp='';
 var mail=function(c){return c.trim().toLowerCase()+'@students.mathlab.invalid'};
@@ -208,7 +214,7 @@ function show(v,m){view=v;msg=m||'';S=null;render()}
 window.signOut=function(){return Api.logout().then(function(){temp='';location.hash='';show('login')})};
 function loadPortal(){show('wait');
  return Api.rpc('my_portal').then(function(p){
-  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};return Api.call('/rest/v1/study_plans?select=skill,lesson,lesson_title,task,target,due&status=eq.open&order=due').catch(function(){return[]}).then(function(pl){p.plans=pl||[];S=p;view='login';route()})})}
+  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};return Api.rpc('my_xp').catch(function(){return null}).then(function(x){p.xp=x;return Api.call('/rest/v1/study_plans?select=skill,lesson,lesson_title,task,target,due&status=eq.open&order=due').catch(function(){return[]}).then(function(pl){p.plans=pl||[];S=p;view='login';route()})})})}
   return Api.call('/rest/v1/students?select=must_change_password&user_id=eq.'+encodeURIComponent(Api.uid())).then(function(rows){
    if(rows[0]&&rows[0].must_change_password)show('change');else return Api.logout().then(function(){show('login','الحساب غير مفعّل. كلّم المدرس.')})})
  }).catch(function(e){if(!Api.signedIn())show('login','سجل الدخول من جديد.');else show('retry',errText(e))})}
@@ -281,11 +287,15 @@ function certImage(u){var c=document.createElement('canvas');c.width=1200;c.heig
  return c.toDataURL('image/png')}
 function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}
+/* المستوى والنقاط: لو ملف 005 لسه ما اتشغلش الكارت ما بيظهرش */
+function xpCard(){var x=S.xp;if(!x)return'';var t=+x.total||0,l=level(t);
+ return card('<div class="ln" style="border:0;padding:0"><h2>المستوى '+l.n+'</h2><b class="score">'+ltr(t+' XP')+'</b></div>'+bar('للمستوى '+(l.n+1)+': باقي '+(l.next-t)+' نقطة',l.pct)+
+  '<details><summary>نقاطي جت منين؟</summary>'+Object.keys(XPK).map(function(k){var i=x.items&&x.items[k]||{};return row(XPK[k],'العدد '+(+i.n||0),'<b>'+ltr(+i.points||0)+'</b>')}).join('')+'</details>')}
 var V={
  quiz:function(){return quizView()},
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+xpCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
@@ -317,7 +327,7 @@ function route(){var h=location.hash.slice(1);var m2=/^(q|cert)-([\w-]+)$/.exec(
  if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 document.addEventListener('submit',function(e){if(e.target.id!=='quiz')return;e.preventDefault();var f=e.target,b=f.querySelector('button'),id=QZ.id;b.disabled=true;
  var a=QZ.data.questions.map(function(q,i){return+f.querySelector('[name=q'+i+']:checked').value});
- Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Api.rpc('quiz_portal').then(function(p){S.quiz=p||{};if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
+ Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Promise.all([Api.rpc('quiz_portal'),Api.rpc('my_xp').catch(function(){return S.xp})]).then(function(z){S.quiz=z[0]||{};S.xp=z[1];if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a=again]');if(b){openQuiz(QZ.id);render();scrollTo(0,0)}});
 window.addEventListener('hashchange',route);route();
 
