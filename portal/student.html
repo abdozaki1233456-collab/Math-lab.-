@@ -241,7 +241,8 @@ function lessons(u){return BOOK.filter(function(l){return u==='all'||l.unit===+u
 function doneCount(L){return L.filter(function(l){return passed(l.id)}).length}
 function progress(label,L){var n=doneCount(L);return bar(label+' ('+n+' من '+L.length+' دروس)',Math.round(n/L.length*100))}
 function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
-function mathQ(t){return esc(t).replace(/\(?−?\d[\d().\/]*\)?(?: ?[+−×÷\/] ?\(?−?\d[\d().\/]*\)?)+|\(−\d+\)|−\d[\d\/.]*/g,ltr)}
+function mathQ(t){var C='[A-Za-z0-9(){}|−+×÷=<>\\/.,%∈∉⊂⊄∪∩ϕ]';
+ return esc(t).replace(new RegExp(C+'+(?: '+C+'+)*','g'),function(m){return/[A-Za-z−+×÷=|{∈∉⊂∪∩\/]/.test(m)?(m.length<=18?'<span style="white-space:nowrap">'+ltr(m)+'</span>':ltr(m)):m})}
 function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
 function lessonRow(l){var q=quiz(l.id),b=q&&best(q),sub=(l.page?'كتاب الطالب صفحة '+esc(l.page):'')+(b?' <span style="display:inline-block">· أعلى درجة '+ltr(b.score+' / '+b.total)+'</span>':'');
  return row(l.num+' '+l.title,sub,!q?'':'<div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s2)">'+(passed(l.id)?chip('تم','ok'):'')+btn('tab',q.tries.length>=3?'مراجعة':q.tries.length?'إعادة':'اختبار','q-'+l.id,passed(l.id)?'':'go')+'</div>')}
