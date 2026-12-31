@@ -471,7 +471,7 @@ function homeGo(v){if(v==='allf'){sel.allf=!sel.allf;return}
  if(v==='att'){tab='stu';sel.sm='att'}else if(v==='marks'){tab='stu';sel.sm='marks'}else if(v==='addstu'){tab='stu';sel.sm='names';var it=BLANK.students();it.id=uidNew();edit={k:'students',item:it,isNew:true}}else tab=v;note=''}
 function homeAttend(date){var old=get('att').find(function(x){return x.date===date});if(!old){old={id:'a'+date,date:date,p:{}};var all=get('att');all.push(old);all.sort(function(x,y){return x.date<y.date?-1:1});if(!put('att',all))return false}tab='stu';sel.sm='att';sel.att=old.id;return true}
 function vMore(){var it=[['cur','المنهج','الوحدات والدروس وصفحات الكتاب'],['exam','اختبار التناسب','الأسئلة والتصحيح'],['prep','التحضير','تحضير الدروس'],['exp','النسخ والاستيراد','نسخة احتياطية وملفات Excel']].filter(function(x){return grade!=='g6'||x[0]!=='exam'});
- return card(it.map(function(x){return'<button class="item" data-a="tab" data-v="'+x[0]+'"><span><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span><i aria-hidden="true">‹</i></button>'}).join(''))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.claude?'':card('<h3>الحسابات</h3><button class="item" data-a="go" data-v="portal/teacher.html"><span><b>حسابات الطلاب</b><span class="mut">إضافة طلاب وواجبات ومزامنة (محتاج نت)</span></span><i aria-hidden="true">‹</i></button><button class="item" data-a="go" data-v="?switch"><span><b>تغيير: مدرس أو طالب</b><span class="mut"></span></span><i aria-hidden="true">‹</i></button>'))+(grade==='g6'?'':'<p class="mut">وضع البيانات (حقيقية أو تجريبية) من الأزرار اللي فوق.</p>')}
+ return card(it.map(function(x){return'<button class="item" data-a="tab" data-v="'+x[0]+'"><span><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span><i aria-hidden="true">‹</i></button>'}).join(''))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.claude?'':card('<h3>الحسابات</h3><p class="mut" id="syncst" role="status">'+esc(window.syncStatus?syncStatus():'')+'</p><button class="item" data-a="go" data-v="portal/teacher.html"><span><b>حسابات الطلاب</b><span class="mut">إضافة طلاب وواجبات ومزامنة (محتاج نت)</span></span><i aria-hidden="true">‹</i></button><button class="item" data-a="go" data-v="?switch"><span><b>تغيير: مدرس أو طالب</b><span class="mut"></span></span><i aria-hidden="true">‹</i></button>'))+(grade==='g6'?'':'<p class="mut">وضع البيانات (حقيقية أو تجريبية) من الأزرار اللي فوق.</p>')}
 function render(){$('gr').innerHTML=tg('grade','سادسة ابتدائي','g6',grade==='g6')+tg('grade','أولى إعدادي','p1',grade==='p1');$('sub').textContent=(grade==='g6'?'الصف السادس الابتدائي':'الصف الأول الإعدادي')+' · الترم الأول 2026/2027';
  if(grade==='g6'&&tab==='exam')tab='pap';
  $('ws').innerHTML=grade==='g6'||tab!=='more'?'':seg(tg('ws','بيانات تجريبية','demo',ws==='demo')+tg('ws','بياناتي الحقيقية','real',ws==='real'),'نوع البيانات');
@@ -564,4 +564,65 @@ paintTheme();function backupNote(){var d=null;try{d=localStorage.getItem('mathla
 render();boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 
+</script><script>
+(function(){window.TEACHER=true;
+/* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
+var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
+var Api=(function(){
+ function keep(){try{return localStorage.getItem('mathlab_autosync')==='1'}catch(e){return false}}
+ var TEACHER=!!window.TEACHER,store=TEACHER&&!keep()?sessionStorage:localStorage,K=TEACHER?'mlportal_t':'mlportal_s',ses=null;
+ try{ses=JSON.parse(store.getItem(K))}catch(e){}
+ function save(s){ses=s?{a:s.access_token,r:s.refresh_token,u:s.user&&s.user.id}:null;try{s?store.setItem(K,JSON.stringify(ses)):store.removeItem(K)}catch(e){}}
+ function send(path,opt){var h={apikey:SB_KEY,'Content-Type':'application/json'};if(ses)h.Authorization='Bearer '+ses.a;if(opt.prefer)h.Prefer=opt.prefer;
+  return fetch(SB_URL+path,{method:opt.method||'GET',headers:h,cache:'no-store',body:opt.body===undefined?undefined:JSON.stringify(opt.body)})
+   .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}return{s:r.status,ok:r.ok,d:d}})},function(){throw{code:'network'}})}
+ /* التطبيق وصفحة المدرس بيشتركوا في الجلسة؛ خد آخر توكن قبل التجديد */
+ function reload(){try{var x=JSON.parse(store.getItem(K));if(x&&ses&&x.r!==ses.r){ses=x;return true}}catch(e){}return false}
+ function fail(r){throw{status:r.s,code:r.d&&(r.d.error_code||r.d.error||r.d.code)||String(r.s),message:r.d&&(r.d.msg||r.d.message)||''}}
+ function token(type,body){ses=null;return send('/auth/v1/token?grant_type='+type,{method:'POST',body:body}).then(function(r){if(!r.ok)fail(r);save(r.d);return r.d})}
+ function call(path,opt){opt=opt||{};return send(path,opt).then(function(r){
+   if(r.s===401&&ses&&ses.r){if(reload())return send(path,opt).then(function(r2){if(!r2.ok)fail(r2);return r2.d});var old=ses;return token('refresh_token',{refresh_token:old.r}).then(function(){return send(path,opt)},function(e){if(e.code==='network')ses=old;else save(null);throw e}).then(function(r2){if(!r2.ok)fail(r2);return r2.d})}
+   if(!r.ok)fail(r);return r.d})}
+ return{login:function(email,password){return token('password',{email:email,password:password})},
+  logout:function(){var p=ses?send('/auth/v1/logout?scope=local',{method:'POST'}).catch(function(){}):Promise.resolve();return p.then(function(){save(null)})},
+  signedIn:function(){return!!ses},
+  keepSignedIn:function(y){try{store.removeItem(K);y?localStorage.setItem('mathlab_autosync','1'):localStorage.removeItem('mathlab_autosync');store=y?localStorage:sessionStorage;if(ses)store.setItem(K,JSON.stringify(ses))}catch(e){}},uid:function(){return ses&&ses.u},call:call,
+  rpc:function(n,a){return call('/rest/v1/rpc/'+n,{method:'POST',body:a||{}})},
+  fn:function(n,b){return call('/functions/v1/'+n,{method:'POST',body:b})}};
+})();
+function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوصل للخادم. اتأكد من النت، ولو شغال يبقى الخدمة دي مش متفعلة على Supabase.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='PGRST202'?'لازم تشغل ملف المزامنة على Supabase الأول.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
+/* مزامنة تلقائية من تطبيق المدرس إلى الخادم (اتجاه واحد). تقرأ البيانات الحقيقية فقط ولا تعدلها.
+   ترفع الطلاب اللي المدرس وافق عليهم قبل كده فقط، ولا تمسح شيئًا من الخادم من غير مراجعته. */
+var busy=false,again=false,last=null;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+function on(){return ls('mathlab_autosync')==='1'&&Api.signedIn()}
+function status(t){ls('mathlab_sync_status',t);var el=document.getElementById('syncst');if(el)el.textContent=t}
+function now(){return new Date().toLocaleString('ar-EG',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'})}
+function payload(g,server){var d={};try{d=JSON.parse(ls('mathlab'))||{}}catch(e){return null}
+ var get=function(k){var x=d[(g==='g6'?'g6_':'')+'real_'+k];return x&&x.items||[]},ok={},ids={};
+ server.forEach(function(s){if(s.grade===g&&s.guardian_consent_at)ok[s.legacy_id]=1});
+ var st=get('students').filter(function(s){return ok[s.id]}).map(function(s){ids[s.id]=1;return{id:s.id,name:s.name}});
+ function mine(o){var r={};for(var k in o||{})if(ids[k])r[k]=o[k];return r}
+ return st.length?{grade:g,students:st,tests:get('tests').map(function(t){return{id:t.id,name:t.name,date:t.date,skills:t.skills,marks:mine(t.marks)}}),
+  att:get('att').map(function(a){return{id:a.id,date:a.date,p:mine(a.p)}})}:null}
+function one(g,server){var p=payload(g,server);if(!p)return Promise.resolve(0);
+ var s=JSON.stringify(p),key='mathlab_sync_last_'+g;if(ls(key)===s)return Promise.resolve(0);
+ return Api.rpc('sync_from_app',{p:p,dry_run:true}).then(function(r){
+  if(+r.removed>0)return 1;
+  return Api.rpc('sync_from_app',{p:p,dry_run:false}).then(function(){ls(key,s);return 0})})}
+function run(){if(!on())return;if(busy){again=true;return}busy=true;status('بتتزامن…');
+ Api.call('/rest/v1/students?select=grade,legacy_id,guardian_consent_at').then(function(server){
+  return one('p1',server).then(function(a){return one('g6',server).then(function(b){return a+b})})
+ }).then(function(review){var t=review?'في درجات أو حضور اتشالوا من التليفون. راجعهم من «حسابات الطلاب» ثم «معاينة».':'آخر مزامنة: '+now();
+  if(review&&ls('mathlab_sync_status')!==t&&window.toast)window.toast('المزامنة محتاجة مراجعتك');status(t)
+ },function(e){status(e&&e.code==='network'?'مفيش نت. هتتزامن لما النت يرجع.':Api.signedIn()?'المزامنة ما تمتش. جرب تاني من «حسابات الطلاب».':'محتاج تسجل دخول المدرس تاني من «حسابات الطلاب».')})
+ .then(function(){busy=false;if(again){again=false;run()}})}
+window.syncStatus=function(){return ls('mathlab_autosync')==='1'?ls('mathlab_sync_status')||'المزامنة التلقائية شغالة':'المزامنة التلقائية مقفولة. فعّلها من «حسابات الطلاب».'};
+/* أي حفظ بيغيّر النص المخزن؛ بنستنى لما يهدى وبعدين نزامن */
+last=ls('mathlab');var timer=null;
+setInterval(function(){var v=ls('mathlab');if(v!==last){last=v;clearTimeout(timer);timer=setTimeout(run,3000)}},2000);
+addEventListener('online',run);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
+run();
+})();
 </script></body></html>

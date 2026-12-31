@@ -15,12 +15,14 @@ function payload(){var ids={};var st=local('students').filter(function(s){return
  return{grade:sg,students:st,tests:local('tests').map(function(t){return{id:pre(t.id),name:t.name,date:t.date,skills:t.skills,marks:mine(t.marks)}}),
   att:local('att').map(function(a){return{id:pre(a.id),date:a.date,p:mine(a.p)}})}}
 var LBL={students_new:'طلاب جدد',students_updated:'طلاب اتعدلوا',tests:'اختبارات',marks:'درجات',sessions:'حصص',attendance:'سجلات حضور',removed:'درجات أو حضور هيتشالوا'};
+function autoOn(){try{return localStorage.getItem('mathlab_autosync')==='1'}catch(e){return false}}
+function autoBox(){return autoOn()?'<p class="ok">المزامنة التلقائية شغالة على التليفون ده.</p>'+btn('autooff','إيقاف التلقائية',''):'<p class="mut">بعد ما تختار الطلاب وتعمل مزامنة مرة، فعّل التلقائية عشان أي درجة أو حضور يترفع لوحده. هتفضل مسجل دخول هنا، فما تفعّلهاش على تليفون مش بتاعك.</p>'+btn('autoon','تفعيل المزامنة التلقائية','')}
 function syncCard(){var st=local('students');
  var opt=function(v,t,c){return'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>'};
  return card('<h2>مزامنة من التطبيق</h2><p class="mut">بيرفع درجات وحضور الطلاب المختارين بس. بيانات تليفونك ما بتتغيرش.</p><label>الصف<select id="sg">'+opt('p1','الأول الإعدادي',sg)+opt('g6','السادس الابتدائي',sg)+'</select></label><label>البيانات<select id="src">'+opt('real','بياناتي الحقيقية',src)+opt('demo','التجريبية (للاختبار)',src)+'</select></label>'+
   (st.length?'<p><b>علّم على اللي ولي أمره موافق:</b></p><div>'+st.map(function(s){return'<label class="chk"><input type="checkbox" class="pk" value="'+esc(s.id)+'"'+(isPicked(s.id)?' checked':'')+'>'+esc(s.name)+'</label>'}).join('')+'</div>'+btn('preview','معاينة','','go'):empty('مفيش طلاب في البيانات دي على الجهاز ده'))+
   (preview?'<h3>هيحصل على الخادم</h3>'+Object.keys(LBL).map(function(k){return'<div class="ln"><span>'+LBL[k]+'</span><b>'+(+preview[k]||0)+'</b></div>'}).join('')+btn('sync','تأكيد المزامنة','','go'):'')+
-  (done?'<p class="ok" role="status">'+done+'</p>':''))}
+  (done?'<p class="ok" role="status">'+done+'</p>':'')+autoBox())}
 function runSync(dry){var p=payload();if(!p.students.length){busy=false;msg='اختار طالب واحد على الأقل.';draw();return}
  Api.rpc('sync_from_app',{p:p,dry_run:dry}).then(function(r){if(dry){preview=r;busy=false;draw()}else{preview=null;done='تمت المزامنة '+new Date().toLocaleTimeString('ar-EG');load()}}).catch(fail)}
 document.addEventListener('change',function(e){var t=e.target;
@@ -69,6 +71,8 @@ document.addEventListener('submit',function(e){e.preventDefault();if(busy)return
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a==='theme')return setTheme(v);
  if(a==='hide'){secret=null;draw();return}
+ if(a==='autoon'||a==='autooff'){Api.keepSignedIn(a==='autoon');draw();return}
+ if(a==='logout')Api.keepSignedIn(false);
  if(a==='logout')return Api.logout().then(function(){list=[];hws=[];tests=[];hwSel='';hwDone={};qz=[];qzSel='';secret=null;msg='';draw()});
  if(busy)return;busy=true;msg='';b.disabled=true;
  if(a==='backup')return backup();

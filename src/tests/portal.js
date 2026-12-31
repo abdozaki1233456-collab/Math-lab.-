@@ -68,4 +68,7 @@ await test('P8 سادسة: اختبار الدرس والإنجاز والشها
  await p.evaluate(()=>{S.profile.grade='السادس الابتدائي';S.quiz={};for(const i of[1,2,3,4])S.quiz['s1-'+i]={n:5,tries:i<4?[{score:5,total:5,at:'2026-12-31T10:00:00Z'}]:[]};render()});
  await p.click('#nav [data-v=les]');await until(p,'3 من 33');await p.waitForSelector('[data-v="q-s1-4"]');
  await p.evaluate(()=>{S.quiz['s1-4'].tries=[{score:3,total:5,at:'2026-12-31T11:00:00Z'}];location.hash='cert-1'});await p.waitForSelector('a.dl');assert.deepStrictEqual(t.errs,[]);await t.c.close()});
+await test('P9 تفعيل التلقائية وإيقافها',async()=>{const t=await open('teacher.html'),p=t.p;await p.fill('#em','a@b.co');await p.fill('#pw','temp12345');await p.click('#login button');await p.click('[data-a=autoon]');await p.waitForSelector('[data-a=autooff]');
+ assert(await p.evaluate(()=>!!localStorage.getItem('mlportal_t')&&!sessionStorage.getItem('mlportal_t')));await p.reload();await p.click('[data-a=autooff]');
+ assert(await p.evaluate(()=>!localStorage.getItem('mlportal_t')&&!!sessionStorage.getItem('mlportal_t')&&!localStorage.getItem('mathlab_autosync')));assert.deepStrictEqual(t.errs,[]);await t.c.close()});
 console.log(res.join('\n'));console.log(res.filter(r=>r[0]==='P').length+'/'+res.length);await b.close()})();

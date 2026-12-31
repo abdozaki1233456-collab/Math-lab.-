@@ -167,20 +167,24 @@ function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
 var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
 var Api=(function(){
- var TEACHER=!!window.TEACHER,store=TEACHER?sessionStorage:localStorage,K=TEACHER?'mlportal_t':'mlportal_s',ses=null;
+ function keep(){try{return localStorage.getItem('mathlab_autosync')==='1'}catch(e){return false}}
+ var TEACHER=!!window.TEACHER,store=TEACHER&&!keep()?sessionStorage:localStorage,K=TEACHER?'mlportal_t':'mlportal_s',ses=null;
  try{ses=JSON.parse(store.getItem(K))}catch(e){}
  function save(s){ses=s?{a:s.access_token,r:s.refresh_token,u:s.user&&s.user.id}:null;try{s?store.setItem(K,JSON.stringify(ses)):store.removeItem(K)}catch(e){}}
  function send(path,opt){var h={apikey:SB_KEY,'Content-Type':'application/json'};if(ses)h.Authorization='Bearer '+ses.a;if(opt.prefer)h.Prefer=opt.prefer;
   return fetch(SB_URL+path,{method:opt.method||'GET',headers:h,cache:'no-store',body:opt.body===undefined?undefined:JSON.stringify(opt.body)})
    .then(function(r){return r.text().then(function(t){var d=null;try{d=t?JSON.parse(t):null}catch(e){}return{s:r.status,ok:r.ok,d:d}})},function(){throw{code:'network'}})}
+ /* التطبيق وصفحة المدرس بيشتركوا في الجلسة؛ خد آخر توكن قبل التجديد */
+ function reload(){try{var x=JSON.parse(store.getItem(K));if(x&&ses&&x.r!==ses.r){ses=x;return true}}catch(e){}return false}
  function fail(r){throw{status:r.s,code:r.d&&(r.d.error_code||r.d.error||r.d.code)||String(r.s),message:r.d&&(r.d.msg||r.d.message)||''}}
  function token(type,body){ses=null;return send('/auth/v1/token?grant_type='+type,{method:'POST',body:body}).then(function(r){if(!r.ok)fail(r);save(r.d);return r.d})}
  function call(path,opt){opt=opt||{};return send(path,opt).then(function(r){
-   if(r.s===401&&ses&&ses.r){var old=ses;return token('refresh_token',{refresh_token:old.r}).then(function(){return send(path,opt)},function(e){if(e.code==='network')ses=old;else save(null);throw e}).then(function(r2){if(!r2.ok)fail(r2);return r2.d})}
+   if(r.s===401&&ses&&ses.r){if(reload())return send(path,opt).then(function(r2){if(!r2.ok)fail(r2);return r2.d});var old=ses;return token('refresh_token',{refresh_token:old.r}).then(function(){return send(path,opt)},function(e){if(e.code==='network')ses=old;else save(null);throw e}).then(function(r2){if(!r2.ok)fail(r2);return r2.d})}
    if(!r.ok)fail(r);return r.d})}
  return{login:function(email,password){return token('password',{email:email,password:password})},
   logout:function(){var p=ses?send('/auth/v1/logout?scope=local',{method:'POST'}).catch(function(){}):Promise.resolve();return p.then(function(){save(null)})},
-  signedIn:function(){return!!ses},uid:function(){return ses&&ses.u},call:call,
+  signedIn:function(){return!!ses},
+  keepSignedIn:function(y){try{store.removeItem(K);y?localStorage.setItem('mathlab_autosync','1'):localStorage.removeItem('mathlab_autosync');store=y?localStorage:sessionStorage;if(ses)store.setItem(K,JSON.stringify(ses))}catch(e){}},uid:function(){return ses&&ses.u},call:call,
   rpc:function(n,a){return call('/rest/v1/rpc/'+n,{method:'POST',body:a||{}})},
   fn:function(n,b){return call('/functions/v1/'+n,{method:'POST',body:b})}};
 })();
@@ -202,12 +206,14 @@ function payload(){var ids={};var st=local('students').filter(function(s){return
  return{grade:sg,students:st,tests:local('tests').map(function(t){return{id:pre(t.id),name:t.name,date:t.date,skills:t.skills,marks:mine(t.marks)}}),
   att:local('att').map(function(a){return{id:pre(a.id),date:a.date,p:mine(a.p)}})}}
 var LBL={students_new:'طلاب جدد',students_updated:'طلاب اتعدلوا',tests:'اختبارات',marks:'درجات',sessions:'حصص',attendance:'سجلات حضور',removed:'درجات أو حضور هيتشالوا'};
+function autoOn(){try{return localStorage.getItem('mathlab_autosync')==='1'}catch(e){return false}}
+function autoBox(){return autoOn()?'<p class="ok">المزامنة التلقائية شغالة على التليفون ده.</p>'+btn('autooff','إيقاف التلقائية',''):'<p class="mut">بعد ما تختار الطلاب وتعمل مزامنة مرة، فعّل التلقائية عشان أي درجة أو حضور يترفع لوحده. هتفضل مسجل دخول هنا، فما تفعّلهاش على تليفون مش بتاعك.</p>'+btn('autoon','تفعيل المزامنة التلقائية','')}
 function syncCard(){var st=local('students');
  var opt=function(v,t,c){return'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>'};
  return card('<h2>مزامنة من التطبيق</h2><p class="mut">بيرفع درجات وحضور الطلاب المختارين بس. بيانات تليفونك ما بتتغيرش.</p><label>الصف<select id="sg">'+opt('p1','الأول الإعدادي',sg)+opt('g6','السادس الابتدائي',sg)+'</select></label><label>البيانات<select id="src">'+opt('real','بياناتي الحقيقية',src)+opt('demo','التجريبية (للاختبار)',src)+'</select></label>'+
   (st.length?'<p><b>علّم على اللي ولي أمره موافق:</b></p><div>'+st.map(function(s){return'<label class="chk"><input type="checkbox" class="pk" value="'+esc(s.id)+'"'+(isPicked(s.id)?' checked':'')+'>'+esc(s.name)+'</label>'}).join('')+'</div>'+btn('preview','معاينة','','go'):empty('مفيش طلاب في البيانات دي على الجهاز ده'))+
   (preview?'<h3>هيحصل على الخادم</h3>'+Object.keys(LBL).map(function(k){return'<div class="ln"><span>'+LBL[k]+'</span><b>'+(+preview[k]||0)+'</b></div>'}).join('')+btn('sync','تأكيد المزامنة','','go'):'')+
-  (done?'<p class="ok" role="status">'+done+'</p>':''))}
+  (done?'<p class="ok" role="status">'+done+'</p>':'')+autoBox())}
 function runSync(dry){var p=payload();if(!p.students.length){busy=false;msg='اختار طالب واحد على الأقل.';draw();return}
  Api.rpc('sync_from_app',{p:p,dry_run:dry}).then(function(r){if(dry){preview=r;busy=false;draw()}else{preview=null;done='تمت المزامنة '+new Date().toLocaleTimeString('ar-EG');load()}}).catch(fail)}
 document.addEventListener('change',function(e){var t=e.target;
@@ -256,6 +262,8 @@ document.addEventListener('submit',function(e){e.preventDefault();if(busy)return
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(a==='theme')return setTheme(v);
  if(a==='hide'){secret=null;draw();return}
+ if(a==='autoon'||a==='autooff'){Api.keepSignedIn(a==='autoon');draw();return}
+ if(a==='logout')Api.keepSignedIn(false);
  if(a==='logout')return Api.logout().then(function(){list=[];hws=[];tests=[];hwSel='';hwDone={};qz=[];qzSel='';secret=null;msg='';draw()});
  if(busy)return;busy=true;msg='';b.disabled=true;
  if(a==='backup')return backup();
