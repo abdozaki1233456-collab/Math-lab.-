@@ -1,7 +1,7 @@
 // النقاط والمستويات بخادم وهمي (بيانات اختبار وهمية فقط). الاستخدام: node xp.js
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert');
 const P=f=>fs.readFileSync(path.join(__dirname,'../../portal',f),'utf8');
-const XP={total:130,items:{lesson:{n:2,points:40},test:{n:2,points:30},high:{n:2,points:50},homework:{n:1,points:10},attendance:{n:0,points:0}}};
+const XP={total:130,items:{lesson:{n:2,points:40},test:{n:2,points:30},high:{n:2,points:50},homework:{n:1,points:10},attendance:{n:0,points:0}},badges:{first_test:{have:2,need:1},xp100:{have:130,need:100},diligent:{have:1,need:5},champion:{have:2,need:3},week:{have:2,need:5},unit:{have:0,need:1}}};
 const rules=Object.entries({lesson:20,test:15,high:25,homework:10,attendance:10,high_pct:85}).map(([key,value])=>({key,value}));
 const students=[{id:'s1',name:'وهمي أول',grade:'p1',legacy_id:'a',active:true},{id:'s2',name:'وهمي تاني',grade:'g6',legacy_id:'b',active:true}];
 (async()=>{const b=await chromium.launch();let fail=0,off=false;const posts=[],errs=[];
@@ -10,7 +10,7 @@ async function open(who,theme){const c=await b.newContext({viewport:{width:360,h
   const t=u.pathname.split('/').pop(),m=r.request().method();
   if(off&&['my_xp','xp_all','xp_rules'].includes(t))return r.fulfill({status:404,json:{code:'PGRST202'}});
   if(t==='xp_rules'&&m==='POST'){posts.push(r.request().postDataJSON());return r.fulfill({status:201,json:[]})}
-  const res={is_teacher:true,my_portal:{profile:{name:'وهمي',code:'C1',grade:'الأول الإعدادي'},homework:[],exams:[],attendance:[],skills:[]},quiz_portal:{},my_xp:XP,xp_all:{s1:{total:45,items:XP.items},s2:XP},xp_rules:rules,students}[t];
+  const res={is_teacher:true,my_portal:{profile:{name:'وهمي',code:'C1',grade:'الأول الإعدادي'},homework:[],exams:[],attendance:[],skills:[]},quiz_portal:{},my_xp:XP,xp_all:{s1:{total:45,items:XP.items,badges:{}},s2:XP},xp_rules:rules,students}[t];
   r.fulfill({json:res===undefined?[]:res})});
  await c.addInitScript(w=>{const s='{"a":"x","r":"y","u":"z"}';w==='student'?localStorage.setItem('mlportal_s',s):sessionStorage.setItem('mlportal_t',s)},who);
  const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://app.test/');return{c,p}}
@@ -22,6 +22,9 @@ for(const theme of['light','dark'])await test('V1 الطالب: المستوى �
 await test('V2 المدرس: ترتيب ومستويات وتعديل القواعد',async()=>{const{c,p}=await open('teacher');await p.waitForSelector('text=النقاط والمستويات');const card=p.locator('section.card',{hasText:'النقاط والمستويات'});
  const t=await card.innerText();assert(t.indexOf("وهمي تاني")<t.indexOf("وهمي أول")&&t.includes("مستوى 2"),JSON.stringify(t));await card.locator('summary').click();await p.fill('#xp_lesson','30');await p.click('#xpr button');await p.waitForSelector('text=اتحفظت القواعد');
  assert.strictEqual(posts[0].length,6);assert.deepStrictEqual(posts[0][0],{key:'lesson',value:30});assert(await fits(p));await card.locator('summary').click();if(process.env.SHOTS)await card.screenshot({path:process.env.SHOTS+'/xp-teacher.png'});await c.close()});
+await test('V5 الشارات تظهر فقط لما الشرط يتحقق',async()=>{for(const theme of['light','dark']){const{c,p}=await open('student',theme);await p.waitForSelector('text=شاراتي (2 من 6)');assert.strictEqual(await p.locator('.bdg.on').count(),2);const t=await p.locator('.bdgs').innerText();assert(t.includes('1 / 5')&&t.includes('0 / 1'),t);assert(await fits(p));
+ if(process.env.SHOTS)await p.locator('section.card',{hasText:'شاراتي'}).screenshot({path:process.env.SHOTS+'/badges-'+theme+'.png'});await c.close()}
+ const{c,p}=await open('teacher');await p.waitForSelector('text=أول 100 نقطة');await c.close()});
 await test('V3 قبل تشغيل ملف 005: المنصة تعمل عادي',async()=>{off=true;let{c,p}=await open('student');await p.waitForSelector('text=إنجاز المنهج');assert(!(await p.innerText('#main')).includes('XP'));await c.close();
  ({c,p}=await open('teacher'));await p.waitForSelector('text=005_xp.sql');await c.close();off=false});
 await test('V4 لا أخطاء في الصفحة',async()=>assert.deepStrictEqual(errs,[]));

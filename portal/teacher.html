@@ -95,6 +95,7 @@ summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;jus
 #me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
 .tools{display:flex;gap:var(--s2)}
 .dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span{flex:1}fieldset label.chk input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}fieldset label.chk{min-height:var(--tap)}
+.bdgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);list-style:none;margin:0;padding:0}.bdg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:var(--s3);border-radius:12px;background:var(--sunken)}.bdg svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.45}.bdg.on{background:var(--ok-soft)}.bdg.on svg{stroke:var(--ok);opacity:1}.bdg .st{font-weight:700;font-size:var(--t-sm)}.bdg.on .st{color:var(--ok)}
 textarea{min-height:80px}.card .card{box-shadow:none;border:1px solid var(--sunken)}
 @media print{header,.demo,.noprint,#toast,#nav,.wrap>p{display:none!important}.card{break-inside:avoid;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header><div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>
@@ -196,6 +197,10 @@ function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوص
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
 var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص'};
 function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
+/* الشارات: الشرط ظاهر للطالب، والتحقق في الخادم */
+var BDG={first_test:['أول اختبار','اتسجلت درجتك في أول اختبار'],xp100:['أول 100 نقطة','اجمع 100 نقطة'],diligent:['الطالب المجتهد','سلّم 5 واجبات'],
+ champion:['بطل الرياضيات','3 نتائج مرتفعة'],week:['أسبوع من الالتزام','5 أيام مذاكرة أو حضور خلال 7 أيام'],unit:['متفوق الوحدة','كل دروس وحدة بنتيجة مرتفعة']};
+function earned(b){return Object.keys(BDG).filter(function(k){return b&&b[k]&&+b[k].have>=+b[k].need})}
 /* المتابعة الذكية للمدرس: ملف الطالب، قواعد المتابعة، خطط التحسن، التقرير. كل الأرقام من بيانات الخادم. */
 var T=null,tErr='',view=null,planErr=false,editRules=false;
 var DEF={avg:60,abs:3,hw:2,drop:15};
@@ -349,7 +354,8 @@ function quizCard(){var L=qz.map(function(q){return q.lesson}).filter(function(v
 var XPF={lesson:'إكمال درس (60% أو أكتر)',test:'إكمال اختبار',high:'نتيجة مرتفعة (إضافي)',homework:'تسليم واجب',attendance:'حضور حصة',high_pct:'النتيجة المرتفعة تبدأ من %'};
 function xpCard(){if(xp===undefined)return'';if(!xp)return card('<h2>النقاط والمستويات</h2>'+empty('لسه مش متفعلة','شغّل ملف 005_xp.sql على Supabase.'));
  var L=list.slice().sort(function(a,b){return((xp[b.id]||{}).total||0)-((xp[a.id]||{}).total||0)});
- return card('<h2>النقاط والمستويات</h2>'+L.map(function(s){var x=xp[s.id]||{},t=+x.total||0;return'<div class="ln"><div><b>'+esc(s.name)+'</b><div class="mut">'+GR[s.grade]+' · '+Object.keys(XPK).filter(function(k){return x.items&&x.items[k]&&x.items[k].n}).map(function(k){return XPK[k]+' '+(+x.items[k].n)}).join('، ')+'</div></div><div style="flex:none;text-align:center"><b class="score">'+ltr(t)+'</b><div class="mut">مستوى '+level(t).n+'</div></div></div>'}).join('')+
+ var nob=L.length&&!(xp[L[0].id]||{}).badges;
+ return card('<h2>النقاط والمستويات</h2>'+(nob?'<p class="mut">الشارات لسه مش متفعلة: شغّل ملف 006_badges.sql.</p>':'')+L.map(function(s){var x=xp[s.id]||{},t=+x.total||0;return'<div class="ln"><div><b>'+esc(s.name)+'</b><div class="mut">'+GR[s.grade]+' · '+Object.keys(XPK).filter(function(k){return x.items&&x.items[k]&&x.items[k].n}).map(function(k){return XPK[k]+' '+(+x.items[k].n)}).join('، ')+'</div>'+(earned(x.badges).length?'<div>'+earned(x.badges).map(function(k){return'<span class="chip ok">'+BDG[k][0]+'</span>'}).join(' ')+'</div>':'')+'</div><div style="flex:none;text-align:center"><b class="score">'+ltr(t)+'</b><div class="mut">مستوى '+level(t).n+'</div></div></div>'}).join('')+
   '<details><summary>قواعد النقاط</summary><form id="xpr" style="display:contents">'+Object.keys(XPF).map(function(k){var p=k==='high_pct';return'<label>'+XPF[k]+'<input id="xp_'+k+'" type="number" inputmode="numeric" required min="'+(p?50:0)+'" max="'+(p?100:1000)+'" value="'+(+xpRules[k]||0)+'"></label>'}).join('')+'<p class="mut">التعديل بيتحسب على النقاط القديمة كمان. حط 0 لإلغاء أي بند.</p><button class="go">حفظ القواعد</button></form></details>')}
 function loadXp(){return Promise.all([Api.rpc('xp_all'),Api.call('/rest/v1/xp_rules?select=key,value')]).then(function(x){xp=x[0];xpRules={};x[1].forEach(function(r){xpRules[r.key]=r.value})},function(){xp=null})}
 function loadDone(){hwDone={};if(!hwSel){draw();return Promise.resolve()}var id=hwSel;

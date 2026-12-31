@@ -62,11 +62,14 @@ function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==less
 function xpCard(){var x=S.xp;if(!x)return'';var t=+x.total||0,l=level(t);
  return card('<div class="ln" style="border:0;padding:0"><h2>المستوى '+l.n+'</h2><b class="score">'+ltr(t+' XP')+'</b></div>'+bar('للمستوى '+(l.n+1)+': باقي '+(l.next-t)+' نقطة',l.pct)+
   '<details><summary>نقاطي جت منين؟</summary>'+Object.keys(XPK).map(function(k){var i=x.items&&x.items[k]||{};return row(XPK[k],'العدد '+(+i.n||0),'<b>'+ltr(+i.points||0)+'</b>')}).join('')+'</details>')}
+function badgeCard(){var b=S.xp&&S.xp.badges;if(!b)return'';var got=earned(b);
+ return card('<h2>شاراتي ('+got.length+' من '+Object.keys(BDG).length+')</h2><ul class="bdgs">'+Object.keys(BDG).map(function(k){var on=got.indexOf(k)>=0,i=b[k]||{};
+  return'<li class="bdg'+(on?' on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2l4 6 4-6M12 8a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/>'+(on?'<path d="M9 15l2 2 4-4"/>':'')+'</svg><b>'+BDG[k][0]+'</b><span class="mut">'+BDG[k][1]+'</span><span class="st">'+(on?'حصلت عليها':ltr(Math.min(+i.have||0,+i.need)+' / '+(+i.need)))+'</span></li>'}).join('')+'</ul>')}
 var V={
  quiz:function(){return quizView()},
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+xpCard()+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+xpCard()+badgeCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
