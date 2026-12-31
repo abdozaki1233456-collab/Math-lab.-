@@ -11,7 +11,7 @@ function show(v,m){view=v;msg=m||'';S=null;render()}
 window.signOut=function(){return Api.logout().then(function(){temp='';location.hash='';show('login')})};
 function loadPortal(){show('wait');
  return Api.rpc('my_portal').then(function(p){
-  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};return Api.rpc('my_xp').catch(function(){return null}).then(function(x){p.xp=x;return Api.call('/rest/v1/study_plans?select=skill,lesson,lesson_title,task,target,due&status=eq.open&order=due').catch(function(){return[]}).then(function(pl){p.plans=pl||[];S=p;view='login';route()})})})}
+  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};return Api.rpc('my_xp').catch(function(){return null}).then(function(x){p.xp=x;return Api.rpc('my_challenges').catch(function(){return null}).then(function(ch){p.ch=ch;return Api.call('/rest/v1/study_plans?select=skill,lesson,lesson_title,task,target,due&status=eq.open&order=due').catch(function(){return[]}).then(function(pl){p.plans=pl||[];S=p;view='login';route()})})})})}
   return Api.call('/rest/v1/students?select=must_change_password&user_id=eq.'+encodeURIComponent(Api.uid())).then(function(rows){
    if(rows[0]&&rows[0].must_change_password)show('change');else return Api.logout().then(function(){show('login','الحساب غير مفعّل. كلّم المدرس.')})})
  }).catch(function(e){if(!Api.signedIn())show('login','سجل الدخول من جديد.');else show('retry',errText(e))})}

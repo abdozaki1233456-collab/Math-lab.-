@@ -160,5 +160,35 @@ insert into results select 'B4 الوحدة كاملة و5 أيام في أسب�
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 insert into results select 'B5 المدرس يرى شارات الكل', (select count(*) from jsonb_each(public.xp_all()) e where e.value ? 'badges')=2;
 reset role;
+-- التحديات
+reset role; delete from public.quiz_attempts;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.challenges(id,grade,level,q,options,answer,ends) values
+ ('10000000-0000-0000-0000-000000000001','p1',2,'س','["أ","ب"]',1,now()+interval '1 day'),
+ ('10000000-0000-0000-0000-000000000002','g6',1,'صف تاني','["أ","ب"]',0,now()+interval '1 day');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+create temp table before_ch as select (public.my_xp()->>'total')::int t;
+insert into results select 'C1 يرى تحدي صفه بدون الإجابة', jsonb_array_length(c)=1 and not (c->0) ? 'answer' and (select count(*) from public.challenges)=0 from public.my_challenges() c;
+select public.challenge_submit('10000000-0000-0000-0000-000000000001',1);
+insert into results select 'C2 لا نقاط ولا نتيجة قبل الانتهاء', (public.my_xp()->>'total')::int=(select t from before_ch) and not (public.my_challenges()->0) ? 'answer';
+do $$ begin
+  begin perform public.challenge_submit('10000000-0000-0000-0000-000000000001',0); insert into results values ('C3 محاولة واحدة', false);
+  exception when unique_violation then insert into results values ('C3 محاولة واحدة', true); end;
+  begin perform public.challenge_submit('10000000-0000-0000-0000-000000000002',0); insert into results values ('C4 لا يحل تحدي صف آخر', false);
+  exception when raise_exception then insert into results values ('C4 لا يحل تحدي صف آخر', true); end;
+  begin insert into public.challenge_attempts select '10000000-0000-0000-0000-000000000002', id, 0 from public.students limit 1; insert into results values ('C5 لا يكتب محاولة مباشرة', false);
+  exception when insufficient_privilege then insert into results values ('C5 لا يكتب محاولة مباشرة', true); end;
+end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+update public.challenges set ends=now()-interval '1 second' where id='10000000-0000-0000-0000-000000000001';
+do $$ begin begin delete from public.challenges where id='10000000-0000-0000-0000-000000000001'; insert into results values ('C6 تحدي اتحل لا يُمسح', false);
+exception when foreign_key_violation then insert into results values ('C6 تحدي اتحل لا يُمسح', true); end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'C7 بعد الانتهاء: 20 نقطة مرة واحدة والإجابة تظهر', (x->>'total')::int=(select t from before_ch)+20 and x->'items'->'challenge'->>'n'='1' and public.my_challenges()->0->>'answer'='1' and x ? 'badges' from public.my_xp() x;
+do $$ begin begin perform public.challenge_submit('10000000-0000-0000-0000-000000000001',1); insert into results values ('C8 لا إرسال بعد الانتهاء', false);
+exception when raise_exception then insert into results values ('C8 لا إرسال بعد الانتهاء', true); end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into results select 'C9 كلمة مؤقتة: لا تحديات', public.my_challenges() is null;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;
