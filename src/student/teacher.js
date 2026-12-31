@@ -41,7 +41,7 @@ function testCard(){return card('<h2>اختبار قادم</h2><p class="mut">ب
   tests.map(function(t){return'<div class="ln"><div><b>'+esc(t.name)+'</b><div class="mut">'+GR[t.grade]+' · '+esc(t.date)+'</div></div>'+btn('unpub','إخفاء',t.id,'bad')+'</div>'}).join(''))}
 function quizCard(){var L=qz.map(function(q){return q.lesson}).filter(function(v,i,a){return a.indexOf(v)===i});
  return card('<h2>أسئلة الدروس</h2>'+(qz.length?'<label>الدرس<select id="qs"><option value="">اختار درس للمراجعة</option>'+L.map(function(l){return'<option'+(l===qzSel?' selected':'')+' value="'+l+'">'+l.slice(1)+'</option>'}).join('')+'</select></label>'+
-  qz.filter(function(q){return q.lesson===qzSel}).map(function(q){return'<div><b>'+q.pos+'. '+esc(q.q)+'</b>'+q.options.map(function(o,i){return'<div class="'+(i===q.answer?'ok':'mut')+'"><bdi>'+esc(o)+'</bdi>'+(i===q.answer?' ✓':'')+'</div>'}).join('')+'</div>'}).join(''):empty('لسه مفيش أسئلة','شغّل ملف الأسئلة على Supabase.')))}
+  qz.filter(function(q){return q.lesson===qzSel}).map(function(q){return'<div><b>'+q.pos+'. '+mathQ(q.q)+'</b>'+q.options.map(function(o,i){return'<div class="'+(i===q.answer?'ok':'mut')+'">'+opt(o)+''+(i===q.answer?' ✓':'')+'</div>'}).join('')+'</div>'}).join(''):empty('لسه مفيش أسئلة','شغّل ملف الأسئلة على Supabase.')))}
 function loadDone(){hwDone={};if(!hwSel){draw();return Promise.resolve()}var id=hwSel;
  return Api.call('/rest/v1/homework_status?select=student_id,done&homework_id=eq.'+id).then(function(r){if(id!==hwSel)return;hwDone={};r.forEach(function(x){hwDone[x.student_id]=x.done});draw()}).catch(fail)}
 document.addEventListener('change',function(e){var t=e.target;

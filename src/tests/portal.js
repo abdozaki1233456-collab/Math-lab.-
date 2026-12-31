@@ -23,7 +23,7 @@ async function open(file){const c=await b.newContext({viewport:{width:360,height
   if(x.endsWith('/quiz_portal'))return j({'l1-1':{n:2,tries:db.tries},'l1-2':{n:2,tries:[]}});
   if(x.endsWith('/quiz_get'))return j({left:3-db.tries.length,questions:[{q:'ما ناتج (−7) + 3 ؟',options:['−4','4']},{q:'س2',options:['أ','ب']}]});
   if(x.endsWith('/quiz_submit')){const s=body.a.filter((v,i)=>v===0).length;db.tries.push({score:s,total:2,at:'2026-12-30T10:00:00Z'});return j({score:s,total:2,left:3-db.tries.length})}
-  if(x==='/rest/v1/quiz_questions'||x==='/rest/v1/quiz_attempts')return j([]);
+  if(x==='/rest/v1/quiz_questions')return j([{lesson:'l1-3',pos:1,q:'فإن A ∪ B تساوي:',options:['{1, 2}','{3}'],answer:0}]);if(x==='/rest/v1/quiz_attempts')return j([]);
   if(x==='/rest/v1/students'){if(q.method()==='POST'){db.students.push({id:'n',name:body.name,user_id:null,active:true});return r.fulfill({status:201,body:'',headers:{'access-control-allow-origin':'*'}})}return j(u.search.includes('must_change')?[{must_change_password:db.must}]:u.search.includes('select=code')?[{code:'MLAB2'}]:db.students)}
   return j({},404)});
  await p.goto('http://pv.test/');return{c,p,errs,log,db}}
@@ -53,6 +53,7 @@ await test('P5 تسليم الواجب يتحفظ، واختبار قادم ين
  await p.fill('#ht','واجب النسبة');await p.fill('#hd','2027-01-03');await p.click('#hw button');await p.waitForSelector('#hs');await p.selectOption('#hs','h0');await p.check('.hwk[value=u]');await p.waitForFunction(()=>!document.querySelector('.hwk').disabled);
  assert.strictEqual(t.db.st.u,true);await p.selectOption('#hs','');await p.selectOption('#hs','h0');await p.waitForSelector('.hwk:checked');
  await p.fill('#tn','اختبار التناسب');await p.fill('#td','2027-01-06');await p.fill('#tm','20');await p.click('#tst button');await p.waitForSelector('[data-a=unpub]');assert.deepStrictEqual(t.db.tests[0].skills,[{n:'الاختبار',m:20}]);
+ await p.selectOption('#qs','l1-3');await until(p,'تساوي');assert((await text(p)).includes('{1, 2}'));
  await p.click('[data-a=unpub]');await p.waitForSelector('[data-a=unpub]',{state:'detached'});assert.strictEqual(t.db.tests[0].published,false);
  assert(await p.evaluate(()=>document.documentElement.scrollWidth)<=360);assert.deepStrictEqual(t.errs,[]);
  await p.screenshot({path:process.env.SHOT||'/tmp/claude-0/p5.png',fullPage:true});await t.c.close()});

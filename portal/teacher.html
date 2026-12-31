@@ -159,6 +159,11 @@ function demoSeed(){
   homework:'من كتاب الطالب صفحة 5: الأسئلة من 10 إلى 18.'}];
  return{students:st,tests:tests,att:att,exam:exam,preps:prep}}
 
+function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
+function mathQ(t){var C='[A-Za-z0-9(){}|−+×÷=<>\\/.,%∈∉⊂⊄∪∩ϕ]';
+ return esc(t).replace(new RegExp(C+'+(?: '+C+'+)*','g'),function(m){return/[A-Za-z−+×÷=|{∈∉⊂∪∩\/]/.test(m)?(m.length<=18?'<span style="white-space:nowrap">'+ltr(m)+'</span>':ltr(m)):m})}
+function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
+
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
 var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
 var Api=(function(){
@@ -223,7 +228,7 @@ function testCard(){return card('<h2>اختبار قادم</h2><p class="mut">ب
   tests.map(function(t){return'<div class="ln"><div><b>'+esc(t.name)+'</b><div class="mut">'+GR[t.grade]+' · '+esc(t.date)+'</div></div>'+btn('unpub','إخفاء',t.id,'bad')+'</div>'}).join(''))}
 function quizCard(){var L=qz.map(function(q){return q.lesson}).filter(function(v,i,a){return a.indexOf(v)===i});
  return card('<h2>أسئلة الدروس</h2>'+(qz.length?'<label>الدرس<select id="qs"><option value="">اختار درس للمراجعة</option>'+L.map(function(l){return'<option'+(l===qzSel?' selected':'')+' value="'+l+'">'+l.slice(1)+'</option>'}).join('')+'</select></label>'+
-  qz.filter(function(q){return q.lesson===qzSel}).map(function(q){return'<div><b>'+q.pos+'. '+esc(q.q)+'</b>'+q.options.map(function(o,i){return'<div class="'+(i===q.answer?'ok':'mut')+'"><bdi>'+esc(o)+'</bdi>'+(i===q.answer?' ✓':'')+'</div>'}).join('')+'</div>'}).join(''):empty('لسه مفيش أسئلة','شغّل ملف الأسئلة على Supabase.')))}
+  qz.filter(function(q){return q.lesson===qzSel}).map(function(q){return'<div><b>'+q.pos+'. '+mathQ(q.q)+'</b>'+q.options.map(function(o,i){return'<div class="'+(i===q.answer?'ok':'mut')+'">'+opt(o)+''+(i===q.answer?' ✓':'')+'</div>'}).join('')+'</div>'}).join(''):empty('لسه مفيش أسئلة','شغّل ملف الأسئلة على Supabase.')))}
 function loadDone(){hwDone={};if(!hwSel){draw();return Promise.resolve()}var id=hwSel;
  return Api.call('/rest/v1/homework_status?select=student_id,done&homework_id=eq.'+id).then(function(r){if(id!==hwSel)return;hwDone={};r.forEach(function(x){hwDone[x.student_id]=x.done});draw()}).catch(fail)}
 document.addEventListener('change',function(e){var t=e.target;
