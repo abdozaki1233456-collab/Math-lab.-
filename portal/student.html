@@ -243,8 +243,8 @@ function progress(label,L){var n=doneCount(L);return bar(label+' ('+n+' من '+L
 function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
 function mathQ(t){return esc(t).replace(/\(?−?\d[\d().\/]*\)?(?: ?[+−×÷\/] ?\(?−?\d[\d().\/]*\)?)+|\(−\d+\)|−\d[\d\/.]*/g,ltr)}
 function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
-function lessonRow(l){var q=quiz(l.id),b=q&&best(q),sub=(l.page?'كتاب الطالب صفحة '+esc(l.page):'')+(b?' · أعلى درجة '+ltr(b.score+' / '+b.total):'');
- return row(l.num+' '+l.title,sub,!q?'':'<div class="row">'+(passed(l.id)?chip('تم','ok'):'')+btn('tab',q.tries.length>=3?'مراجعة':q.tries.length?'إعادة':'اختبار','q-'+l.id,passed(l.id)?'':'go')+'</div>')}
+function lessonRow(l){var q=quiz(l.id),b=q&&best(q),sub=(l.page?'كتاب الطالب صفحة '+esc(l.page):'')+(b?' <span style="display:inline-block">· أعلى درجة '+ltr(b.score+' / '+b.total)+'</span>':'');
+ return row(l.num+' '+l.title,sub,!q?'':'<div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s2)">'+(passed(l.id)?chip('تم','ok'):'')+btn('tab',q.tries.length>=3?'مراجعة':q.tries.length?'إعادة':'اختبار','q-'+l.id,passed(l.id)?'':'go')+'</div>')}
 function tries(){var out=[];Object.keys(S.quiz||{}).forEach(function(id){S.quiz[id].tries.forEach(function(t){out.push({id:id,t:t})})});
  return out.sort(function(a,b){return a.t.at<b.t.at?1:-1})}
 function certs(){if(isG6())return'';var got=UNITS.map(function(u,i){return String(i+1)}).concat('all').filter(function(u){return doneCount(lessons(u))===lessons(u).length});
