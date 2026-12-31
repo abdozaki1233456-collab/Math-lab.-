@@ -30,8 +30,10 @@ document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='sg'||t.id==='src'){if(t.id==='sg')sg=t.value;else src=t.value;picked={};preview=null;done='';draw()}});
 /* نسخة احتياطية: تنزيل كل بيانات الخادم للصفين في ملف واحد (قراءة فقط) */
 function backup(){var opt=function(t){return Api.call('/rest/v1/'+t+'?select=*').catch(function(){return[]})};
- Promise.all(['p1','g6'].map(function(g){return Api.rpc('export_backup',{g:g})}).concat(opt('quiz_questions'),opt('quiz_attempts'))).then(function(x){var r=x.slice(0,2);
- var day=new Date().toLocaleDateString('en-CA'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'MATH LAB',type:'server-backup',exportedAt:new Date().toISOString(),grades:r,quizQuestions:x[2],quizAttempts:x[3]},null,1)],{type:'application/json'})),a=document.createElement('a');
+ /* الخطط: لو ملف 004 مش متشغل نكمل من غيرها، وأي خطأ تاني يوقف النسخة بدل ما تطلع ناقصة */
+ var plans=function(t,k){return all(t+'?select=*&order='+k).catch(function(e){if(e.status===404)return[];throw e})};
+ Promise.all(['p1','g6'].map(function(g){return Api.rpc('export_backup',{g:g})}).concat(opt('quiz_questions'),opt('quiz_attempts'),plans('study_plans','created_at,id'),plans('plan_notes','plan_id'))).then(function(x){var r=x.slice(0,2);
+ var day=new Date().toLocaleDateString('en-CA'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'MATH LAB',type:'server-backup',exportedAt:new Date().toISOString(),grades:r,quizQuestions:x[2],quizAttempts:x[3],studyPlans:x[4],planNotes:x[5]},null,1)],{type:'application/json'})),a=document.createElement('a');
  a.href=u;a.download='mathlab-backup-'+day+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
  busy=false;draw();toast('اتجهزت النسخة. هتلاقيها في التنزيلات')}).catch(fail)}
 function backupCard(){return card('<h2>نسخة احتياطية</h2><p class="mut">بتنزّل اللي على الخادم في ملف. الملف فيه أسماء ودرجات، فاحفظه عندك ومتبعتوش لحد.</p>'+btn('backup','تنزيل نسخة','','go'))}

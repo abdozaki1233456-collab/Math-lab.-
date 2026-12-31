@@ -33,5 +33,7 @@ await test('K6 قبل تشغيل ملف الخطط: باقي الملف يعمل
 await test('K7 الطالب يشوف خطته',async()=>{const c=await b.newContext();await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.host==='app.test')return r.fulfill({contentType:'text/html;charset=utf-8',body:P('student.html')});if(!u.host.includes('supabase'))return r.abort();const t=u.pathname.split('/').pop();
   r.fulfill({json:t==='my_portal'?{profile:{name:'وهمي',code:'C1',grade:'الأول الإعدادي'},homework:[],exams:[],attendance:[],skills:[]}:t==='quiz_portal'?{'l1-1':{n:5,tries:[]}}:[{skill:'التناسب',lesson:'l1-1',lesson_title:'1-1 التناسب',task:'تمارين',target:75,due:'2027-01-20'}]})});
  await c.addInitScript(()=>localStorage.setItem('mlportal_s','{"a":"x","r":"y","u":"z"}'));const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto('http://app.test/');await p.waitForSelector('text=خطة المتابعة');await p.click('[data-v="q-l1-1"]');await c.close()});
+await test('K9 النسخة الاحتياطية فيها الخطط والملاحظات',async()=>{const{c,p}=await open();await p.waitForSelector('[data-a=backup]');const[d]=await Promise.all([p.waitForEvent('download'),p.click('[data-a=backup]')]);
+ const j=JSON.parse(fs.readFileSync(await d.path(),'utf8'));assert.strictEqual(j.studyPlans[0].skill,'التناسب');assert.strictEqual(j.planNotes[0].note,'سرية');await c.close()});
 await test('K8 لا أخطاء في الصفحة',async()=>assert.deepStrictEqual(errs,[]));
 await b.close();process.exit(fail)})();
