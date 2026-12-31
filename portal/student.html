@@ -97,6 +97,8 @@ summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;jus
 #me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
 .tools{display:flex;gap:var(--s2)}
 .dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span{flex:1}fieldset label.chk input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}fieldset label.chk{min-height:var(--tap)}
+textarea{min-height:80px}.card .card{box-shadow:none;border:1px solid var(--sunken)}
+@media print{header,.demo,.noprint,#toast,#nav,.wrap>p{display:none!important}.card{break-inside:avoid;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حساب الطالب</p></div><div class="tools"><button type="button" id="me" data-a="tab" data-v="me">ملفي</button><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></div></header>
 <div id="toast" hidden></div><nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>
@@ -206,7 +208,7 @@ function show(v,m){view=v;msg=m||'';S=null;render()}
 window.signOut=function(){return Api.logout().then(function(){temp='';location.hash='';show('login')})};
 function loadPortal(){show('wait');
  return Api.rpc('my_portal').then(function(p){
-  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};S=p;view='login';route()})}
+  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};return Api.call('/rest/v1/study_plans?select=skill,lesson,lesson_title,task,target,due&status=eq.open&order=due').catch(function(){return[]}).then(function(pl){p.plans=pl||[];S=p;view='login';route()})})}
   return Api.call('/rest/v1/students?select=must_change_password&user_id=eq.'+encodeURIComponent(Api.uid())).then(function(rows){
    if(rows[0]&&rows[0].must_change_password)show('change');else return Api.logout().then(function(){show('login','الحساب غير مفعّل. كلّم المدرس.')})})
  }).catch(function(e){if(!Api.signedIn())show('login','سجل الدخول من جديد.');else show('retry',errText(e))})}
@@ -286,6 +288,7 @@ var V={
   return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
+  ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
   card('<h2>واجبات مطلوبة</h2>'+(due.length?due.slice(0,3).map(hwRow).join('')+btn('tab','كل الواجبات','hw'):empty('مفيش واجبات مطلوبة')))+
   card('<h2>الاختبار القادم</h2>'+(next?exRow(next):empty('مفيش اختبار محدد')))},
  les:function(){

@@ -65,6 +65,7 @@ var V={
   return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
+  ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
   card('<h2>واجبات مطلوبة</h2>'+(due.length?due.slice(0,3).map(hwRow).join('')+btn('tab','كل الواجبات','hw'):empty('مفيش واجبات مطلوبة')))+
   card('<h2>الاختبار القادم</h2>'+(next?exRow(next):empty('مفيش اختبار محدد')))},
  les:function(){

@@ -10,6 +10,8 @@ summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;jus
 #me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
 .tools{display:flex;gap:var(--s2)}
 .dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span{flex:1}fieldset label.chk input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}fieldset label.chk{min-height:var(--tap)}
+textarea{min-height:80px}.card .card{box-shadow:none;border:1px solid var(--sunken)}
+@media print{header,.demo,.noprint,#toast,#nav,.wrap>p{display:none!important}.card{break-inside:avoid;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>'''
 def cut(s,a,b): return s[s.index(a):s.index(b)]
 line=lambda p:re.search(p,app,re.M).group(0)
@@ -47,5 +49,5 @@ if '--portal' in sys.argv:
     student=build(False).replace('\n/* واجهة الطالب.','\n'+mark('false')+api+rd('auth.js')+'\n/* واجهة الطالب.')+'\n<script>if(Api.signedIn())loadPortal();</script>'
     open(os.path.join(P,'student.html'),'w',encoding='utf-8').write(full(student))
     teacher=('<title>لوحة حسابات الطلاب</title>'+css+'<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header>'
-      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+seed+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('teacher.js')+'</script>')
+      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+data+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('track.js')+rd('teacher.js')+'</script>')
     open(os.path.join(P,'teacher.html'),'w',encoding='utf-8').write(full(teacher))

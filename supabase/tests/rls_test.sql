@@ -89,5 +89,20 @@ insert into results select 'Z9 كلمة مؤقتة: لا أسئلة', public.qui
 do $$ begin perform public.quiz_get('l1-1'); insert into results values ('Z10 لا فتح اختبار', false);
 exception when raise_exception then insert into results values ('Z10 لا فتح اختبار', true); end $$;
 reset role;
+-- خطط التحسن: المدرس يكتب، الطالب يقرأ خطته فقط ولا يرى الملاحظات
+insert into public.study_plans(student_id,skill,target,due) select id,'م',80,'2027-01-20' from public.students where code in ('Z1','Z2');
+insert into public.plan_notes select id,'سرية' from public.study_plans;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'P1 الطالب يرى خطته فقط', (select count(*) from public.study_plans)=1;
+insert into results select 'P2 لا يرى ملاحظات المدرس', (select count(*) from public.plan_notes)=0;
+do $$ declare n int; begin update public.study_plans set status='done'; get diagnostics n = row_count; delete from public.study_plans; insert into results values ('P3 لا يعدّل ولا يمسح', n=0); end $$;
+do $$ begin insert into public.study_plans(student_id,skill,target,due) select id,'x',1,current_date from public.students; insert into results values ('P4 لا يضيف خطة', false);
+exception when insufficient_privilege then insert into results values ('P4 لا يضيف خطة', true); end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into results select 'P5 كلمة مؤقتة: لا خطط', (select count(*) from public.study_plans)=0;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into results select 'P6 المدرس يرى الكل وما اتمسحش حاجة', (select count(*) from public.study_plans)=2 and (select count(*) from public.plan_notes)=2;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;
