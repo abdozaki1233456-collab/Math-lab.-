@@ -15,12 +15,15 @@ function stat(v,l){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>
 function hwRow(h){return row(h.title,'التسليم '+day(h.due),h.done?chip('تم','ok'):chip('مطلوب','warn'))}
 function exRow(e){var done=typeof e.score==='number';return row(e.title,day(e.date),done?'<b class="score"><bdi dir="ltr">'+esc(e.score)+' / '+esc(e.max)+'</bdi></b>':chip('قادم','warn'))}
 /* الإنجاز: الدرس بيتحسب لما أعلى محاولة في اختباره تبقى 60% أو أكتر */
-var PASS=.6,UNAME=['الأولى','الثانية','الثالثة','الرابعة'],QZ=null;
+var PASS=.6,UNAME=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'],QZ=null;
 function isG6(){return/السادس/.test(S.profile.grade)}
-function quiz(id){return!isG6()&&S.quiz&&S.quiz[id]||null}
+/* دروس صف الطالب: سادسة معرفاتها s1-1 … وأولى l1-1 … */
+function units(){return isG6()?UNITS6:UNITS}
+function book(){return isG6()?BOOK6:BOOK}
+function quiz(id){return S.quiz&&S.quiz[id]||null}
 function best(q){return q.tries.reduce(function(b,t){return!b||t.score/t.total>b.score/b.total?t:b},null)}
 function passed(id){var q=quiz(id),b=q&&best(q);return!!b&&b.score/b.total>=PASS}
-function lessons(u){return BOOK.filter(function(l){return u==='all'||l.unit===+u})}
+function lessons(u){return book().filter(function(l){return u==='all'||l.unit===+u})}
 function doneCount(L){return L.filter(function(l){return passed(l.id)}).length}
 function progress(label,L){var n=doneCount(L);return bar(label+' ('+n+' من '+L.length+' دروس)',Math.round(n/L.length*100))}
 function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
@@ -31,11 +34,11 @@ function lessonRow(l){var q=quiz(l.id),b=q&&best(q),sub=(l.page?'كتاب الط
  return row(l.num+' '+l.title,sub,!q?'':'<div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s2)">'+(passed(l.id)?chip('تم','ok'):'')+btn('tab',q.tries.length>=3?'مراجعة':q.tries.length?'إعادة':'اختبار','q-'+l.id,passed(l.id)?'':'go')+'</div>')}
 function tries(){var out=[];Object.keys(S.quiz||{}).forEach(function(id){S.quiz[id].tries.forEach(function(t){out.push({id:id,t:t})})});
  return out.sort(function(a,b){return a.t.at<b.t.at?1:-1})}
-function certs(){if(isG6())return'';var got=UNITS.map(function(u,i){return String(i+1)}).concat('all').filter(function(u){return doneCount(lessons(u))===lessons(u).length});
+function certs(){var got=units().map(function(u,i){return String(i+1)}).concat('all').filter(function(u){return doneCount(lessons(u))===lessons(u).length});
  return got.map(function(u){return btn('tab',u==='all'?'شهادة إتمام المنهج':'شهادة الوحدة '+UNAME[u-1],'cert-'+u,'go')}).join('')}
 /* اختبار الدرس: الأسئلة من الخادم بدون الإجابات، والتصحيح هناك */
 function openQuiz(id){QZ={id:id};Api.rpc('quiz_get',{l:id}).then(function(d){if(QZ&&QZ.id===id){QZ.data=d;render()}},function(e){if(QZ&&QZ.id===id){QZ.err=errText(e);render()}})}
-function quizView(){var l=BOOK.find(function(x){return x.id===QZ.id}),d=QZ.data,r=QZ.result;
+function quizView(){var l=book().find(function(x){return x.id===QZ.id}),d=QZ.data,r=QZ.result;
  if(QZ.err)return card('<p class="bad" role="alert">'+esc(QZ.err)+'</p>'+btn('tab','رجوع للدروس','les','go'));
  if(r)return card('<h2>'+(r.score/r.total>=PASS?'برافو، نجحت':'محتاج تحاول تاني')+'</h2><p>درجتك '+ltr(r.score+' / '+r.total)+'</p><p class="mut">'+(r.left?'فاضلك '+r.left+' محاولة.':'خلصت المحاولات. تقدر تراجع الإجابات.')+'</p>'+(r.left&&r.score<r.total?btn('again','حاول تاني','','go'):'')+(!r.left?btn('again','مراجعة الإجابات',''):'')+btn('tab','رجوع للدروس','les'));
  if(!d)return card('<p>جاري التحميل…</p>');
@@ -50,10 +53,10 @@ function certImage(u){var c=document.createElement('canvas');c.width=1200;c.heig
  x.fillStyle='#fff';x.fillRect(0,0,1200,850);x.strokeStyle='#1656a8';x.lineWidth=16;x.strokeRect(30,30,1140,790);x.strokeStyle='#d6336c';x.lineWidth=3;x.strokeRect(55,55,1090,740);
  x.direction='rtl';x.textAlign='center';
  text('شهادة إنجاز',175,72,'#1656a8');text('تُمنح للطالب/ة',275,34);text(S.profile.name,375,60);
- text(u==='all'?'لإتمام منهج الرياضيات كاملًا':'لإتمام الوحدة '+UNAME[u-1]+': '+UNITS[u-1],470,36);
+ text(u==='all'?'لإتمام منهج الرياضيات كاملًا':'لإتمام الوحدة '+UNAME[u-1]+': '+units()[u-1],470,36);
  text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('ar-EG'),620,28);text('Math Lab | Abdo Zaki',735,34,'#1656a8');
  return c.toDataURL('image/png')}
-function certView(u){if(!(u==='all'||UNITS[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
+function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}
 var V={
  quiz:function(){return quizView()},
@@ -61,16 +64,16 @@ var V={
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
   return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
-  (isG6()?'':card('<h2>إنجاز المنهج</h2>'+progress('الدروس',BOOK)+btn('tab','كمّل الدروس','les')+certs()))+
+  card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   card('<h2>واجبات مطلوبة</h2>'+(due.length?due.slice(0,3).map(hwRow).join('')+btn('tab','كل الواجبات','hw'):empty('مفيش واجبات مطلوبة')))+
   card('<h2>الاختبار القادم</h2>'+(next?exRow(next):empty('مفيش اختبار محدد')))},
- les:function(){if(isG6())return UNITS6.map(function(u,i){return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+BOOK6[i].map(function(s){var p=s.split(':');return row(p[0],'كتاب الطالب صفحة '+esc(p[1]))}).join('')+'</details>'}).join('');
-  var c=certs();return card(progress('إنجاز المنهج',BOOK)+c)+UNITS.map(function(u,i){var L=lessons(i+1);return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+progress('إنجاز الوحدة',L)+L.map(lessonRow).join('')+'</details>'}).join('')},
+ les:function(){
+  var c=certs();return card(progress('إنجاز المنهج',book())+c)+units().map(function(u,i){var L=lessons(i+1);return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+progress('إنجاز الوحدة',L)+L.map(lessonRow).join('')+'</details>'}).join('')},
  hw:function(){var L=S.homework.slice().sort(byDate('due'));return card(L.length?L.map(hwRow).join(''):empty('لا توجد واجبات بعد','هتظهر هنا لما المدرس يضيفها.'))},
  ex:function(){var L=S.exams.slice().sort(byDate('date')).reverse();return card(L.length?L.map(exRow).join(''):empty('لا توجد اختبارات بعد'))},
  res:function(){var a=avg();return card('<h2>متوسطي: '+(a===null?'—':a+'%')+'</h2>'+graded().map(function(e){return bar(e.title,Math.round(e.score/e.max*100))}).join(''))+
   (S.skills.length?card('<h2>المهارات</h2>'+S.skills.map(function(s){return bar(s.name,s.pct)}).join('')):'')+
-  (tries().length?card('<h2>محاولات اختبارات الدروس</h2>'+tries().map(function(x){var l=BOOK.find(function(b){return b.id===x.id});return row(l?l.num+' '+l.title:x.id,day(x.t.at.slice(0,10)),'<b class="score">'+ltr(x.t.score+' / '+x.t.total)+'</b>')}).join('')):'')+
+  (tries().length?card('<h2>محاولات اختبارات الدروس</h2>'+tries().map(function(x){var l=book().find(function(b){return b.id===x.id});return row(l?l.num+' '+l.title:x.id,day(x.t.at.slice(0,10)),'<b class="score">'+ltr(x.t.score+' / '+x.t.total)+'</b>')}).join('')):'')+
   card('<h2>سجل الحضور</h2>'+(S.attendance.length?S.attendance.slice().sort(byDate('date')).reverse().map(function(x){return'<div class="ln">'+day(x.date)+chip(x.present?'حاضر':'غائب',x.present?'ok':'no')+'</div>'}).join(''):empty('لا يوجد تسجيل حضور')))},
  me:function(){return card(row(S.profile.name,'كود الطالب '+day(S.profile.code))+row('الصف',esc(S.profile.grade)))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.signOut?btn('logout','تسجيل الخروج','','bad'):'')}
 };

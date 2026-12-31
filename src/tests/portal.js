@@ -64,4 +64,8 @@ await test('P6 اختبار الدرس، الإنجاز، المحاولات',as
 await test('P7 الشهادة بعد إتمام الوحدة',async()=>{const t=await open('student.html'),p=t.p;t.db.must=false;await p.fill('#code','MLAB2');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'إنجاز المنهج');
  await p.evaluate(()=>{for(const l of BOOK.filter(l=>l.unit===1))S.quiz[l.id]={n:1,tries:[{score:1,total:1,at:'2026-12-30T10:00:00Z'}]};location.hash='cert-1'});await p.waitForSelector('a.dl');
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('a.dl')]);await dl.saveAs((process.env.SHOT||'/tmp/claude-0/p5.png')+'.cert.png');await p.screenshot({path:(process.env.SHOT||'/tmp/claude-0/p5.png')+'.les.png'});assert.deepStrictEqual(t.errs,[]);await t.c.close()});
+await test('P8 سادسة: اختبار الدرس والإنجاز والشهادة',async()=>{const t=await open('student.html'),p=t.p;t.db.must=false;await p.fill('#code','MLAB2');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'إنجاز المنهج');
+ await p.evaluate(()=>{S.profile.grade='السادس الابتدائي';S.quiz={};for(const i of[1,2,3,4])S.quiz['s1-'+i]={n:5,tries:i<4?[{score:5,total:5,at:'2026-12-31T10:00:00Z'}]:[]};render()});
+ await p.click('#nav [data-v=les]');await until(p,'3 من 33');await p.waitForSelector('[data-v="q-s1-4"]');
+ await p.evaluate(()=>{S.quiz['s1-4'].tries=[{score:3,total:5,at:'2026-12-31T11:00:00Z'}];location.hash='cert-1'});await p.waitForSelector('a.dl');assert.deepStrictEqual(t.errs,[]);await t.c.close()});
 console.log(res.join('\n'));console.log(res.filter(r=>r[0]==='P').length+'/'+res.length);await b.close()})();
