@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
 const D=path.join(__dirname,'..','..','portal');
 const P={profile:{name:'<img src=x onerror=window.x=1>',code:'MLAB2',grade:'الأول الإعدادي'},homework:[{title:'واجب',due:'2027-01-03',done:false}],exams:[],attendance:[],skills:[]};
 (async()=>{const b=await chromium.launch(),res=[];
-async function open(file){const c=await b.newContext({viewport:{width:360,height:740}}),p=await c.newPage(),errs=[],log=[],db={hw:[],st:{},tests:[],must:true,pw:'temp12345',students:[{id:'u',grade:'p1',name:'وهمي',code:null,user_id:null,active:true}]};p.setDefaultTimeout(3000);p.on('pageerror',e=>errs.push(e.message));
+async function open(file){const c=await b.newContext({viewport:{width:360,height:740}}),p=await c.newPage(),errs=[],log=[],db={tries:[],hw:[],st:{},tests:[],must:true,pw:'temp12345',students:[{id:'u',grade:'p1',name:'وهمي',code:null,user_id:null,active:true}]};p.setDefaultTimeout(3000);p.on('pageerror',e=>errs.push(e.message));
  await c.route('**/*',async r=>{const q=r.request(),u=new URL(q.url()),j=(d,s)=>r.fulfill({status:s||200,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'},body:JSON.stringify(d)});
   if(u.host==='pv.test')return r.fulfill({contentType:'text/html;charset=utf-8',body:fs.readFileSync(path.join(D,file),'utf8')});
   if(!u.host.endsWith('supabase.co'))return r.abort();if(q.method()==='OPTIONS')return j({});
@@ -20,6 +20,10 @@ async function open(file){const c=await b.newContext({viewport:{width:360,height
   if(x==='/rest/v1/homework')return q.method()==='POST'?(db.hw.push({id:'h'+db.hw.length,...body}),ok()):j(db.hw);
   if(x==='/rest/v1/homework_status'){if(q.method()==='POST'){db.st[body.student_id]=body.done;return ok()}return j(Object.entries(db.st).map(([student_id,done])=>({student_id,done})))}
   if(x==='/rest/v1/tests'){if(q.method()==='POST'){db.tests.push({id:'t1',...body});return ok()}if(q.method()==='PATCH'){db.tests.forEach(t=>t.published=body.published);return ok()}return j(db.tests.filter(t=>t.published))}
+  if(x.endsWith('/quiz_portal'))return j({'l1-1':{n:2,tries:db.tries},'l1-2':{n:2,tries:[]}});
+  if(x.endsWith('/quiz_get'))return j({left:3-db.tries.length,questions:[{q:'ما ناتج (−7) + 3 ؟',options:['−4','4']},{q:'س2',options:['أ','ب']}]});
+  if(x.endsWith('/quiz_submit')){const s=body.a.filter((v,i)=>v===0).length;db.tries.push({score:s,total:2,at:'2026-12-30T10:00:00Z'});return j({score:s,total:2,left:3-db.tries.length})}
+  if(x==='/rest/v1/quiz_questions'||x==='/rest/v1/quiz_attempts')return j([]);
   if(x==='/rest/v1/students'){if(q.method()==='POST'){db.students.push({id:'n',name:body.name,user_id:null,active:true});return r.fulfill({status:201,body:'',headers:{'access-control-allow-origin':'*'}})}return j(u.search.includes('must_change')?[{must_change_password:db.must}]:u.search.includes('select=code')?[{code:'MLAB2'}]:db.students)}
   return j({},404)});
  await p.goto('http://pv.test/');return{c,p,errs,log,db}}
@@ -52,4 +56,11 @@ await test('P5 تسليم الواجب يتحفظ، واختبار قادم ين
  await p.click('[data-a=unpub]');await p.waitForSelector('[data-a=unpub]',{state:'detached'});assert.strictEqual(t.db.tests[0].published,false);
  assert(await p.evaluate(()=>document.documentElement.scrollWidth)<=360);assert.deepStrictEqual(t.errs,[]);
  await p.screenshot({path:process.env.SHOT||'/tmp/claude-0/p5.png',fullPage:true});await t.c.close()});
+await test('P6 اختبار الدرس، الإنجاز، المحاولات',async()=>{const t=await open('student.html'),p=t.p;t.db.must=false;await p.fill('#code','MLAB2');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'إنجاز المنهج');await until(p,'0 من 16');
+ await p.click('#nav [data-v=les]');await p.click('[data-v="q-l1-1"]');await p.waitForSelector('#quiz');await p.click('#quiz button.go');assert.strictEqual(t.db.tries.length,0,'سلّم بدون إجابات');
+ await p.check('[name=q0][value="0"]');await p.check('[name=q1][value="0"]');await p.click('#quiz button.go');await until(p,'برافو');await p.click('#main [data-v=les]');await until(p,'1 من 16');await p.click('#nav [data-v=res]');await until(p,'محاولات اختبارات الدروس');
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth)<=360);assert.deepStrictEqual(t.errs,[]);await t.c.close()});
+await test('P7 الشهادة بعد إتمام الوحدة',async()=>{const t=await open('student.html'),p=t.p;t.db.must=false;await p.fill('#code','MLAB2');await p.fill('#pw','temp12345');await p.click('#login button');await until(p,'إنجاز المنهج');
+ await p.evaluate(()=>{for(const l of BOOK.filter(l=>l.unit===1))S.quiz[l.id]={n:1,tries:[{score:1,total:1,at:'2026-12-30T10:00:00Z'}]};location.hash='cert-1'});await p.waitForSelector('a.dl');
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('a.dl')]);await dl.saveAs((process.env.SHOT||'/tmp/claude-0/p5.png')+'.cert.png');await p.screenshot({path:(process.env.SHOT||'/tmp/claude-0/p5.png')+'.les.png'});assert.deepStrictEqual(t.errs,[]);await t.c.close()});
 console.log(res.join('\n'));console.log(res.filter(r=>r[0]==='P').length+'/'+res.length);await b.close()})();

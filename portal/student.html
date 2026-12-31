@@ -96,9 +96,10 @@ body{margin:0}h1{font-size:17px}
 summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;list-style:none}summary::after{content:"+";font-size:var(--t-xl);color:var(--pri-ink)}details[open]>summary::after{content:"−"}
 #me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
 .tools{display:flex;gap:var(--s2)}
+.dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span{flex:1}fieldset label.chk input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}fieldset label.chk{min-height:var(--tap)}
 </style>
 </head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حساب الطالب</p></div><div class="tools"><button type="button" id="me" data-a="tab" data-v="me">ملفي</button><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></div></header>
-<nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>
+<div id="toast" hidden></div><nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>
 <script>
 var UNITS=['الأعداد والعمليات عليها','الجبر','الإحصاء','الهندسة والقياس'];
 var BOOK=[[1,'1-1','التناسب',2],[1,'1-2','تطبيقات النسبة والتناسب',7],[1,'1-3','المجموعات والعمليات عليها',14],[1,'1-4','العمليات على الأعداد الصحيحة',19],[1,'1-5','العمليات على الأعداد النسبية',24],[2,'2-1','التعبيرات والصيغ الرياضية',32],[2,'2-2','المعادلات الخطية',39],[3,'3-1','تنظيم البيانات',47],[3,'3-2','الوسط الحسابي',55],[3,'3-3','القطاعات الدائرية',60],[4,'4-1','أنواع الزوايا والعلاقات بين الزوايا',69],[4,'4-2','التوازي',77],[4,'4-3','المثلث',84],[4,'4-4','الأشكال الرباعية',90],[4,'4-5','المضلعات',98],[4,'4-6','الإحداثيات',104]].map(function(a){return{id:'l'+a[1],unit:a[0],num:a[1],title:a[2],page:a[3]}});
@@ -133,6 +134,8 @@ function demoSeed(){
   homework:'من كتاب الطالب صفحة 5: الأسئلة من 10 إلى 18.'}];
  return{students:st,tests:tests,att:att,exam:exam,preps:prep}}
 
+var UNITS6=['قابلية القسمة والعوامل والمضاعفات','الأعداد النسبية','المقادير الجبرية','المعادلات والمتباينات','المتغيرات التابعة والمستقلة','توزيع البيانات','مقاييس النزعة المركزية والانتشار'];
+var BOOK6=[['قابلية القسمة:1','تحليل العدد إلى عوامله الأولية:3','كتابة تعبيرات عددية باستخدام ع.م.أ:5','تحليل المضاعف المشترك الأصغر:8'],['استخدام خط الأعداد لوصف البيانات:15','استخدام خط الأعداد والرموز لمقارنة الأعداد:19','تحليل الأعداد النسبية باستخدام النماذج:23','مقارنة الأعداد النسبية وترتيبها:26','استكشاف القيمة المطلقة:28','مقارنة القيم المطلقة:31'],['تكوين تعبيرات رياضية:35','تحليل التعبيرات الرياضية:39','كتابة مقادير جبرية:43','ترتيب العمليات والأسس:47','إيجاد قيمة المقدار الجبري:50','تطبيقات على المقادير الجبرية:52','تحديد المقادير الجبرية المتكافئة:55'],['حل المعادلات الجبرية:59','استكشاف المتباينات:61','حل المتباينات:64'],['العلاقة بين المتغير التابع والمتغير المستقل:69','تطبيقات على المتغيرات التابعة والمستقلة:72','تحليل العلاقة بين المتغير التابع والمستقل:74','التمثيل البياني للمتغيرات التابعة والمستقلة:76'],['البيانات والأسئلة الإحصائية:81','استكشاف المدرج التكراري:85','تمثيل البيانات بالمدرج التكراري:88','استكشاف المخطط الصندوقي:90','تطبيقات على التمثيلات البيانية:94'],['استكشاف توازن مجموعات البيانات:99','تفسير الوسط الحسابي:102','استكشاف الوسيط والمنوال والقيم المتطرفة:105','استكشاف المدى:109']].reduce(function(all,u,i){return all.concat(u.map(function(s,j){var a=s.split(':');return{id:'s'+(i+1)+'-'+(j+1),unit:i+1,num:(i+1)+'-'+(j+1),title:a[0],page:+a[1]}}))},[]);
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 /* {..} = تعبير رياضي من اليسار لليمين، و a/b داخله كسر */
@@ -140,6 +143,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function card(h){return'<section class="card">'+h+'</section>'}
 function btn(a,t,v,cls){return'<button data-a="'+a+'" data-v="'+esc(v===undefined?'':v)+'"'+(cls?' class="'+cls+'"':'')+'>'+t+'</button>'}
 function tg(a,t,v,on){return'<button data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+!!on+'">'+t+'</button>'}
+function toast(msg,bad){var t=$('toast');if(!t)return;t.textContent=msg;t.className=bad?'bad':'';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},bad?4000:1800)}
+
+var toastT=0;
 function seg(items,label){return'<div class="seg" role="group" aria-label="'+label+'">'+items+'</div>'}
 function who(name,sub){return'<div class="who"><span class="av" aria-hidden="true">'+esc(String(name).trim().charAt(0)||'؟')+'</span><div><b>'+esc(name)+'</b>'+(sub?'<div class="mut">'+sub+'</div>':'')+'</div></div>'}
 function empty(title,hint,actions){return'<div class="empty"><b>'+title+'</b>'+(hint?'<p class="mut">'+hint+'</p>':'')+(actions?'<div class="row">'+actions+'</div>':'')+'</div>'}
@@ -196,7 +202,7 @@ function show(v,m){view=v;msg=m||'';S=null;render()}
 window.signOut=function(){return Api.logout().then(function(){temp='';location.hash='';show('login')})};
 function loadPortal(){show('wait');
  return Api.rpc('my_portal').then(function(p){
-  if(p){temp='';S=p;view='login';route();return}
+  if(p){temp='';return Api.rpc('quiz_portal').catch(function(){return{}}).then(function(q){p.quiz=q||{};S=p;view='login';route()})}
   return Api.call('/rest/v1/students?select=must_change_password&user_id=eq.'+encodeURIComponent(Api.uid())).then(function(rows){
    if(rows[0]&&rows[0].must_change_password)show('change');else return Api.logout().then(function(){show('login','الحساب غير مفعّل. كلّم المدرس.')})})
  }).catch(function(e){if(!Api.signedIn())show('login','سجل الدخول من جديد.');else show('retry',errText(e))})}
@@ -212,9 +218,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
 /* واجهة الطالب. بتقرأ من كائن واحد يخص طالب واحد (S) وبس؛ مفيش أي قراءة من بيانات المدرس.
    بعد تفعيل الحسابات، الكائن ده هييجي من الخادم بعد تسجيل الدخول:
    {profile:{name,code,grade}, homework:[{title,due,done}], exams:[{title,date,max,score|null}], attendance:[{date,present}], skills:[{name,pct}]} */
-var tab='home',S=window.STUDENT||null;
+var tab='home',param='',S=window.STUDENT||null;
 var NAV=[['home','الرئيسية','home'],['les','الدروس','cur'],['hw','الواجبات','hw'],['ex','الاختبارات','pap'],['res','النتائج','rep']];
-var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي'};
+var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي',quiz:'اختبار الدرس',cert:'شهادتي'};
 function graded(){return S.exams.filter(function(e){return typeof e.score==='number'})}
 function avg(){var g=graded(),x=g.reduce(function(a,e){return a+e.max},0);return x?Math.round(g.reduce(function(a,e){return a+e.score},0)/x*100):null}
 function byDate(k){return function(a,b){return a[k]<b[k]?-1:1}}
@@ -225,17 +231,62 @@ function bar(n,p){return'<div><div class="ln" style="border:0;padding:0"><span>'
 function stat(v,l){return'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>'}
 function hwRow(h){return row(h.title,'التسليم '+day(h.due),h.done?chip('تم','ok'):chip('مطلوب','warn'))}
 function exRow(e){var done=typeof e.score==='number';return row(e.title,day(e.date),done?'<b class="score"><bdi dir="ltr">'+esc(e.score)+' / '+esc(e.max)+'</bdi></b>':chip('قادم','warn'))}
+/* الإنجاز: الدرس بيتحسب لما أعلى محاولة في اختباره تبقى 60% أو أكتر */
+var PASS=.6,UNAME=['الأولى','الثانية','الثالثة','الرابعة'],QZ=null;
+function isG6(){return/السادس/.test(S.profile.grade)}
+function quiz(id){return!isG6()&&S.quiz&&S.quiz[id]||null}
+function best(q){return q.tries.reduce(function(b,t){return!b||t.score/t.total>b.score/b.total?t:b},null)}
+function passed(id){var q=quiz(id),b=q&&best(q);return!!b&&b.score/b.total>=PASS}
+function lessons(u){return BOOK.filter(function(l){return u==='all'||l.unit===+u})}
+function doneCount(L){return L.filter(function(l){return passed(l.id)}).length}
+function progress(label,L){var n=doneCount(L);return bar(label+' ('+n+' من '+L.length+' دروس)',Math.round(n/L.length*100))}
+function ltr(t){return'<bdi dir="ltr">'+t+'</bdi>'}
+function mathQ(t){return esc(t).replace(/\(?−?\d[\d().\/]*\)?(?: ?[+−×÷\/] ?\(?−?\d[\d().\/]*\)?)+|\(−\d+\)|−\d[\d\/.]*/g,ltr)}
+function opt(t){return/[\u0621-\u064A]/.test(t)?mathQ(t):ltr(esc(t))}
+function lessonRow(l){var q=quiz(l.id),b=q&&best(q),sub=(l.page?'كتاب الطالب صفحة '+esc(l.page):'')+(b?' · أعلى درجة '+ltr(b.score+' / '+b.total):'');
+ return row(l.num+' '+l.title,sub,!q?'':'<div class="row">'+(passed(l.id)?chip('تم','ok'):'')+btn('tab',q.tries.length>=3?'مراجعة':q.tries.length?'إعادة':'اختبار','q-'+l.id,passed(l.id)?'':'go')+'</div>')}
+function tries(){var out=[];Object.keys(S.quiz||{}).forEach(function(id){S.quiz[id].tries.forEach(function(t){out.push({id:id,t:t})})});
+ return out.sort(function(a,b){return a.t.at<b.t.at?1:-1})}
+function certs(){if(isG6())return'';var got=UNITS.map(function(u,i){return String(i+1)}).concat('all').filter(function(u){return doneCount(lessons(u))===lessons(u).length});
+ return got.map(function(u){return btn('tab',u==='all'?'شهادة إتمام المنهج':'شهادة الوحدة '+UNAME[u-1],'cert-'+u,'go')}).join('')}
+/* اختبار الدرس: الأسئلة من الخادم بدون الإجابات، والتصحيح هناك */
+function openQuiz(id){QZ={id:id};Api.rpc('quiz_get',{l:id}).then(function(d){if(QZ&&QZ.id===id){QZ.data=d;render()}},function(e){if(QZ&&QZ.id===id){QZ.err=errText(e);render()}})}
+function quizView(){var l=BOOK.find(function(x){return x.id===QZ.id}),d=QZ.data,r=QZ.result;
+ if(QZ.err)return card('<p class="bad" role="alert">'+esc(QZ.err)+'</p>'+btn('tab','رجوع للدروس','les','go'));
+ if(r)return card('<h2>'+(r.score/r.total>=PASS?'برافو، نجحت':'محتاج تحاول تاني')+'</h2><p>درجتك '+ltr(r.score+' / '+r.total)+'</p><p class="mut">'+(r.left?'فاضلك '+r.left+' محاولة.':'خلصت المحاولات. تقدر تراجع الإجابات.')+'</p>'+(r.left&&r.score<r.total?btn('again','حاول تاني','','go'):'')+(!r.left?btn('again','مراجعة الإجابات',''):'')+btn('tab','رجوع للدروس','les'));
+ if(!d)return card('<p>جاري التحميل…</p>');
+ var review=!d.left;
+ return'<form id="quiz" style="display:contents">'+card('<h2>'+esc(l?l.title:'')+'</h2><p class="mut">'+(review?'الإجابة الصحيحة متعلّمة.':'محاولاتك الباقية: '+d.left+'. النجاح من 60%.')+'</p>')+
+  d.questions.map(function(q,i){return card('<fieldset style="border:0;padding:0;margin:0"><legend><b>'+(i+1)+'. '+mathQ(q.q)+'</b></legend>'+q.options.map(function(o,j){return'<label class="chk"><input type="radio" name="q'+i+'" value="'+j+'"'+(review?' disabled'+(q.answer===j?' checked':''):' required')+'><span>'+opt(o)+'</span></label>'}).join('')+'</fieldset>')}).join('')+
+  (review?'':'<button class="go">تسليم الإجابات</button>')+'</form>'}
+/* الشهادة: صورة يقدر الطالب ينزلها */
+function certImage(u){var c=document.createElement('canvas');c.width=1200;c.height=850;var x=c.getContext('2d'),L=lessons(u),when='';
+ L.forEach(function(l){var t=quiz(l.id).tries.find(function(t){return t.score/t.total>=PASS});if(t&&t.at>when)when=t.at});
+ function text(t,y,s,col){x.fillStyle=col||'#16233a';x.font='700 '+s+'px system-ui,sans-serif';x.fillText(t,600,y,1060)}
+ x.fillStyle='#fff';x.fillRect(0,0,1200,850);x.strokeStyle='#1656a8';x.lineWidth=16;x.strokeRect(30,30,1140,790);x.strokeStyle='#d6336c';x.lineWidth=3;x.strokeRect(55,55,1090,740);
+ x.direction='rtl';x.textAlign='center';
+ text('شهادة إنجاز',175,72,'#1656a8');text('تُمنح للطالب/ة',275,34);text(S.profile.name,375,60);
+ text(u==='all'?'لإتمام منهج الرياضيات كاملًا':'لإتمام الوحدة '+UNAME[u-1]+': '+UNITS[u-1],470,36);
+ text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('ar-EG'),620,28);text('Math Lab | Abdo Zaki',735,34,'#1656a8');
+ return c.toDataURL('image/png')}
+function certView(u){if(!(u==='all'||UNITS[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
+ var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}
 var V={
+ quiz:function(){return quizView()},
+ cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
   return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
+  (isG6()?'':card('<h2>إنجاز المنهج</h2>'+progress('الدروس',BOOK)+btn('tab','كمّل الدروس','les')+certs()))+
   card('<h2>واجبات مطلوبة</h2>'+(due.length?due.slice(0,3).map(hwRow).join('')+btn('tab','كل الواجبات','hw'):empty('مفيش واجبات مطلوبة')))+
   card('<h2>الاختبار القادم</h2>'+(next?exRow(next):empty('مفيش اختبار محدد')))},
- les:function(){return UNITS.map(function(u,i){var L=BOOK.filter(function(l){return l.unit===i+1});return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+L.map(function(l){return row(l.num+' '+l.title,l.page?'كتاب الطالب صفحة '+esc(l.page):'')}).join('')+'</details>'}).join('')},
+ les:function(){if(isG6())return UNITS6.map(function(u,i){return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+BOOK6[i].map(function(s){var p=s.split(':');return row(p[0],'كتاب الطالب صفحة '+esc(p[1]))}).join('')+'</details>'}).join('');
+  var c=certs();return card(progress('إنجاز المنهج',BOOK)+c)+UNITS.map(function(u,i){var L=lessons(i+1);return'<details class="card"'+(i?'':' open')+'><summary><h2>الوحدة '+(i+1)+': '+esc(u)+'</h2></summary>'+progress('إنجاز الوحدة',L)+L.map(lessonRow).join('')+'</details>'}).join('')},
  hw:function(){var L=S.homework.slice().sort(byDate('due'));return card(L.length?L.map(hwRow).join(''):empty('لا توجد واجبات بعد','هتظهر هنا لما المدرس يضيفها.'))},
  ex:function(){var L=S.exams.slice().sort(byDate('date')).reverse();return card(L.length?L.map(exRow).join(''):empty('لا توجد اختبارات بعد'))},
  res:function(){var a=avg();return card('<h2>متوسطي: '+(a===null?'—':a+'%')+'</h2>'+graded().map(function(e){return bar(e.title,Math.round(e.score/e.max*100))}).join(''))+
   (S.skills.length?card('<h2>المهارات</h2>'+S.skills.map(function(s){return bar(s.name,s.pct)}).join('')):'')+
+  (tries().length?card('<h2>محاولات اختبارات الدروس</h2>'+tries().map(function(x){var l=BOOK.find(function(b){return b.id===x.id});return row(l?l.num+' '+l.title:x.id,day(x.t.at.slice(0,10)),'<b class="score">'+ltr(x.t.score+' / '+x.t.total)+'</b>')}).join('')):'')+
   card('<h2>سجل الحضور</h2>'+(S.attendance.length?S.attendance.slice().sort(byDate('date')).reverse().map(function(x){return'<div class="ln">'+day(x.date)+chip(x.present?'حاضر':'غائب',x.present?'ok':'no')+'</div>'}).join(''):empty('لا يوجد تسجيل حضور')))},
  me:function(){return card(row(S.profile.name,'كود الطالب '+day(S.profile.code))+row('الصف',esc(S.profile.grade)))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.signOut?btn('logout','تسجيل الخروج','','bad'):'')}
 };
@@ -243,14 +294,20 @@ function render(){
  $('nav').hidden=$('me').hidden=!S;
  if(!S&&window.authView){window.authView();paintTheme();return}
  if(!S){$('main').innerHTML=card(empty('حساب الطالب لم يُفعّل بعد','تسجيل الدخول هيشتغل بعد ربط التطبيق بقاعدة بيانات آمنة.'));paintTheme();return}
- $('nav').innerHTML=NAV.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+(tab===t[0])+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>'}).join('');
+ var sec=tab==='quiz'||tab==='cert'?'les':tab;
+ $('nav').innerHTML=NAV.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+(sec===t[0])+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>'}).join('');
  $('me').setAttribute('aria-pressed',tab==='me');
- $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':''))+V[tab]();paintTheme()}
+ $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':sec!==tab?'les':''))+V[tab]();paintTheme()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='theme'){setTheme(b.dataset.v);return}
  if(b.dataset.a!=='tab')return;var v=b.dataset.v;if(v!==tab){location.hash=v==='home'?'':v}});
 /* التنقل بالرابط، فزر الرجوع في الموبايل يشتغل */
-function route(){var h=location.hash.slice(1);tab=S&&V[h]?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
+function route(){var h=location.hash.slice(1);var m2=/^(q|cert)-([\w-]+)$/.exec(h);
+ if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
+document.addEventListener('submit',function(e){if(e.target.id!=='quiz')return;e.preventDefault();var f=e.target,b=f.querySelector('button'),id=QZ.id;b.disabled=true;
+ var a=QZ.data.questions.map(function(q,i){return+f.querySelector('[name=q'+i+']:checked').value});
+ Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Api.rpc('quiz_portal').then(function(p){S.quiz=p||{};if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a=again]');if(b){openQuiz(QZ.id);render();scrollTo(0,0)}});
 window.addEventListener('hashchange',route);route();
 
 </script>

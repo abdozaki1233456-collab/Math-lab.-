@@ -9,15 +9,17 @@ css=head[head.index('<style>'):head.index('</style>')]+'''body{margin:0}h1{font-
 summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;list-style:none}summary::after{content:"+";font-size:var(--t-xl);color:var(--pri-ink)}details[open]>summary::after{content:"−"}
 #me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
 .tools{display:flex;gap:var(--s2)}
+.dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span{flex:1}fieldset label.chk input[type=radio]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}fieldset label.chk{min-height:var(--tap)}
 </style>'''
 def cut(s,a,b): return s[s.index(a):s.index(b)]
 line=lambda p:re.search(p,app,re.M).group(0)
-shared='\n'.join([line(r'^var \$=.*$'),cut(app,'function esc(','function mx('),line(r'^function card\(.*$'),line(r'^function btn\(.*$'),line(r'^function tg\(.*$'),
+shared='\n'.join([line(r'^var \$=.*$'),cut(app,'function esc(','function mx('),line(r'^function card\(.*$'),line(r'^function btn\(.*$'),line(r'^function tg\(.*$'),cut(app,'function toast(','/* المظهر'),line(r'^var toastT.*$') if re.search(r'^var toastT.*$',app,re.M) else 'var toastT;',
  cut(app,'function seg(','function del('),line(r'^var IC=.*$'),line(r'^function ico\(.*$')])
 # UNITS و BOOK: فهرس الكتاب (محتوى عام)
 data=seed
 if not re.search(r'\bUNITS\s*=',data): data+='\n'+line(r'^var UNITS=.*$')
 if not re.search(r'\bBOOK\s*=',data): data+='\n'+line(r'^var BOOK=.*$')
+for v in('UNITS6','BOOK6'): data+='\n'+line(r'^var %s=.*$'%v)
 demo='''window.STUDENT={profile:{name:'طالب تجريبي',code:'ST-000',grade:'الأول الإعدادي'},
 homework:[{title:'تمارين مفهوم التناسب',due:'2027-01-03',done:false},{title:'مراجعة النسبة',due:'2026-12-27',done:true}],
 exams:[{title:'اختبار التناسب',date:'2027-01-06',max:20,score:null},{title:'اختبار النسبة',date:'2026-12-20',max:20,score:16}],
@@ -26,7 +28,7 @@ skills:[{name:'مفهوم التناسب',pct:85},{name:'حل التناسب',pc
 def build(with_demo,key='mathlab'):
     js=data+'\n'+shared.replace('mathlab_theme',key+'_theme')+'\n'+(demo if with_demo else '')+'\nIC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";\n'+rd('student.js')
     body='''<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حساب الطالب</p></div><div class="tools"><button type="button" id="me" data-a="tab" data-v="me">ملفي</button><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></div></header>
-'''+('<div class="demo">معاينة ببيانات تجريبية، وليست حساب طالب حقيقي</div>\n' if with_demo else '')+'''<nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>'''
+'''+('<div class="demo">معاينة ببيانات تجريبية، وليست حساب طالب حقيقي</div>\n' if with_demo else '')+'''<div id="toast" hidden></div><nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>'''
     return '<title>واجهة طالب Math Lab</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+css+'\n'+body+'\n<script>\n'+js+'\n</script>'
 out=sys.argv[1]
 os.makedirs(out,exist_ok=True)
