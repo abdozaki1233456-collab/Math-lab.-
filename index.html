@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MATH LAB</title><meta name="theme-color" content="#1457a8"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<script>try{if(localStorage.getItem('mathlab_role')==='student'&&!/[?&]switch\b/.test(location.search))location.replace('portal/student.html')}catch(e){}</script>
 <script>try{var t=localStorage.getItem('mathlab_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -109,7 +110,19 @@ nav button{flex-direction:row;justify-content:flex-start;gap:var(--s3);padding:v
 <div id="toast" aria-hidden="true" hidden></div>
 <div id="dlg" class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dmsg" hidden><div class="card"><p id="dmsg"></p><div class="row"><button id="dyes" data-a="yes" class="go"></button><button id="dno" data-a="no">إلغاء</button></div></div></div>
 </div>
-
+<div id="role" hidden role="dialog" aria-modal="true" aria-labelledby="rolet" style="position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
+<div style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center"><img src="icon-192.png" alt="" width="88" height="88" style="align-self:center;border-radius:20px">
+<h2 id="rolet" style="margin:0">أهلاً بيك في Math Lab</h2><p class="mut" style="margin:0 0 8px">هتستخدم التطبيق إزاي؟</p>
+<button type="button" id="r-s" class="go" style="min-height:60px;font-size:1.15rem">أنا طالب</button>
+<button type="button" id="r-t" style="min-height:60px;font-size:1.15rem">أنا مدرس</button></div></div>
+<script>
+(function(){var d=document.getElementById('role'),r=null;try{r=localStorage.getItem('mathlab_role')}catch(e){}
+ if(!r||/[?&]switch\b/.test(location.search)){d.hidden=false}
+ function set(v){try{localStorage.setItem('mathlab_role',v)}catch(e){}}
+ document.getElementById('r-s').onclick=function(){set('student');location.href='portal/student.html'};
+ document.getElementById('r-t').onclick=function(){set('teacher');d.hidden=true;if(location.search)history.replaceState(history.state,'',location.pathname)};
+})();
+</script>
 <script>
 var UNITS=['الأعداد والعمليات عليها','الجبر','الإحصاء','الهندسة والقياس'];
 var BOOK=[[1,'1-1','التناسب',2],[1,'1-2','تطبيقات النسبة والتناسب',7],[1,'1-3','المجموعات والعمليات عليها',14],[1,'1-4','العمليات على الأعداد الصحيحة',19],[1,'1-5','العمليات على الأعداد النسبية',24],[2,'2-1','التعبيرات والصيغ الرياضية',32],[2,'2-2','المعادلات الخطية',39],[3,'3-1','تنظيم البيانات',47],[3,'3-2','الوسط الحسابي',55],[3,'3-3','القطاعات الدائرية',60],[4,'4-1','أنواع الزوايا والعلاقات بين الزوايا',69],[4,'4-2','التوازي',77],[4,'4-3','المثلث',84],[4,'4-4','الأشكال الرباعية',90],[4,'4-5','المضلعات',98],[4,'4-6','الإحداثيات',104]].map(function(a){return{id:'l'+a[1],unit:a[0],num:a[1],title:a[2],page:a[3]}});
@@ -458,7 +471,7 @@ function homeGo(v){if(v==='allf'){sel.allf=!sel.allf;return}
  if(v==='att'){tab='stu';sel.sm='att'}else if(v==='marks'){tab='stu';sel.sm='marks'}else if(v==='addstu'){tab='stu';sel.sm='names';var it=BLANK.students();it.id=uidNew();edit={k:'students',item:it,isNew:true}}else tab=v;note=''}
 function homeAttend(date){var old=get('att').find(function(x){return x.date===date});if(!old){old={id:'a'+date,date:date,p:{}};var all=get('att');all.push(old);all.sort(function(x,y){return x.date<y.date?-1:1});if(!put('att',all))return false}tab='stu';sel.sm='att';sel.att=old.id;return true}
 function vMore(){var it=[['cur','المنهج','الوحدات والدروس وصفحات الكتاب'],['exam','اختبار التناسب','الأسئلة والتصحيح'],['prep','التحضير','تحضير الدروس'],['exp','النسخ والاستيراد','نسخة احتياطية وملفات Excel']].filter(function(x){return grade!=='g6'||x[0]!=='exam'});
- return card(it.map(function(x){return'<button class="item" data-a="tab" data-v="'+x[0]+'"><span><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span><i aria-hidden="true">‹</i></button>'}).join(''))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(grade==='g6'?'':'<p class="mut">وضع البيانات (حقيقية أو تجريبية) من الأزرار اللي فوق.</p>')}
+ return card(it.map(function(x){return'<button class="item" data-a="tab" data-v="'+x[0]+'"><span><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span><i aria-hidden="true">‹</i></button>'}).join(''))+card('<h3>المظهر</h3>'+seg(THEMES.map(function(t){return tg('theme',t[1],t[0],theme===t[0])}).join(''),'المظهر'))+(window.claude?'':card('<h3>الحسابات</h3><button class="item" data-a="go" data-v="portal/teacher.html"><span><b>حسابات الطلاب</b><span class="mut">إضافة طلاب وواجبات ومزامنة (محتاج نت)</span></span><i aria-hidden="true">‹</i></button><button class="item" data-a="go" data-v="?switch"><span><b>تغيير: مدرس أو طالب</b><span class="mut"></span></span><i aria-hidden="true">‹</i></button>'))+(grade==='g6'?'':'<p class="mut">وضع البيانات (حقيقية أو تجريبية) من الأزرار اللي فوق.</p>')}
 function render(){$('gr').innerHTML=tg('grade','سادسة ابتدائي','g6',grade==='g6')+tg('grade','أولى إعدادي','p1',grade==='p1');$('sub').textContent=(grade==='g6'?'الصف السادس الابتدائي':'الصف الأول الإعدادي')+' · الترم الأول 2026/2027';
  if(grade==='g6'&&tab==='exam')tab='pap';
  $('ws').innerHTML=grade==='g6'||tab!=='more'?'':seg(tg('ws','بيانات تجريبية','demo',ws==='demo')+tg('ws','بياناتي الحقيقية','real',ws==='real'),'نوع البيانات');
@@ -529,6 +542,7 @@ function act(b,a,v){sync();var p=v.split(':');
   if(t.marks[sid]){ask('الطالب ليه درجة مسجلة في الاختبار ده. تستبدلها؟','استبدل',go);return}
    if(get('tests').some(function(x){return x.id!==id&&/^exam(-[\d.]+){4}$/.test(x.id)&&x.marks[sid]})){ask('توزيع درجات الاختبار اتغير، والطالب ليه درجة على التوزيع القديم. لو سجّلت دلوقتي هتبقى في اختبار تاني، والدرجتين هيتحسبوا في التقرير. تسجّل؟','سجّل في اختبار تاني',go);return}go()}
  else if(a==='paper'){send('proportion-test.html',paper());return}
+ else if(a==='go'){location.href=v}
  else if(a==='exp'){var f=build(v);send(f[0],f[1]);if(tab==='home')render();return}
  else if(a==='reset'){ask('إرجاع البيانات التجريبية لأصلها؟ كل تعديلاتك في الوضع التجريبي هتتمسح.','رجّعها',function(){if(ws==='demo'){KINDS.forEach(function(k){put(k,null)});sel={}}});return}
  else if(a==='wipe'){var w=ws;ask('مسح كل البيانات ال'+(ws==='demo'?'تجريبية':'حقيقية')+' (طلاب ودرجات وحضور واختبار وتحضير)؟ مفيش تراجع.','امسح الكل',function(){if(w===ws){KINDS.forEach(function(k){put(k,[])});sel={}}});return}

@@ -6,7 +6,7 @@ window.authView=function(){var note=msg?'<p class="bad" role="alert">'+esc(msg)+
  $('main').innerHTML=view==='wait'?card('<p>جاري التحميل…</p>'):view==='change'?
   card('<h2>غيّر كلمة السر</h2><p class="mut">8 حروف أو أرقام على الأقل.</p><form id="chg" style="display:contents">'+field('p1','كلمة السر الجديدة','password','new-password')+field('p2','أعد كتابتها','password','new-password')+note+'<button class="go">حفظ</button></form>'+btn('logout','خروج','')):
   view==='retry'?card('<p class="bad" role="alert">'+esc(msg)+'</p>'+btn('retry','حاول تاني','','go')+btn('logout','خروج','')):
-  card('<h2>دخول الطالب</h2><form id="login" style="display:contents">'+field('code','كود الطالب','text','username')+field('pw','كلمة السر','password','current-password')+note+'<button class="go">دخول</button></form>')};
+  card('<h2>دخول الطالب</h2><form id="login" style="display:contents">'+field('code','كود الطالب','text','username')+field('pw','كلمة السر','password','current-password')+note+'<button class="go">دخول</button></form>')+'<p style="text-align:center"><a href="../?switch">مش طالب؟ غيّر الاختيار</a></p>'};
 function show(v,m){view=v;msg=m||'';S=null;render()}
 window.signOut=function(){return Api.logout().then(function(){temp='';location.hash='';show('login')})};
 function loadPortal(){show('wait');

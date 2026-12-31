@@ -47,5 +47,5 @@ if '--portal' in sys.argv:
     student=build(False).replace('\n/* واجهة الطالب.','\n'+mark('false')+api+rd('auth.js')+'\n/* واجهة الطالب.')+'\n<script>if(Api.signedIn())loadPortal();</script>'
     open(os.path.join(P,'student.html'),'w',encoding='utf-8').write(full(student))
     teacher=('<title>لوحة حسابات الطلاب</title>'+css+'<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header>'
-      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+seed+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('teacher.js')+'</script>')
+      '<div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>\n'+shared+'\n'+mark('true')+seed+'\n'+cut(rd('student.js'),'function ltr(','function lessonRow(')+'\n'+api+rd('teacher.js')+'</script>')
     open(os.path.join(P,'teacher.html'),'w',encoding='utf-8').write(full(teacher))
