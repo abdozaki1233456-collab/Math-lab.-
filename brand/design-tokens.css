@@ -1,0 +1,100 @@
+/* ENG MATH design tokens. المرجع: src/head.html. ملف للمعاينة والمواد التسويقية، والتطبيق لا يستورده. */
+:root {
+  --em-navy: #0d1b36;
+  --em-navy-2: #17294d;
+  --em-gold: #cbae6e;
+  --em-gold-mark: #9a7b3c;
+  --em-gold-ink: #7a6230;
+  --em-teal: #146c73;
+  --em-mist: #eef1f6;
+  --em-white: #ffffff;
+  --font-ui: 'IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --font-brand: Sora,'IBM Plex Sans Arabic',sans-serif;
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-body: 1.7;
+  --bw: 1px;
+  --bw-accent: 4px;
+  --bg: #eef1f6;
+  --card: #fff;
+  --sunken: #e6eaf2;
+  --fg: #0d1b36;
+  --mut: #4a5670;
+  --line: #d8deea;
+  --pri: #0d1b36;
+  --onpri: #fff;
+  --pri-ink: #17294d;
+  --pri-soft: #e3e8f2;
+  --head: #0d1b36;
+  --acc: #9a7b3c;
+  --ok: #146c73;
+  --ok-soft: #e0f0f1;
+  --no: #ab231c;
+  --no-soft: #fceae8;
+  --demo: #fff3c4;
+  --demofg: #5c4600;
+  --shadow: 0 1px 2px rgba(20,35,56,.07);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 18px;
+  --t-xl: 24px;
+  --r-s: 8px;
+  --r: 12px;
+  --r-l: 16px;
+  --tap: 44px;
+  --nav-w: 208px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --onpri: #0d1b36;
+    --bg: #08111f;
+    --card: #111f3d;
+    --sunken: #0c1830;
+    --fg: #eef1f6;
+    --mut: #a9b4cc;
+    --line: #27385e;
+    --pri: #cbae6e;
+    --pri-ink: #dcc48c;
+    --pri-soft: #27324c;
+    --head: #17294d;
+    --acc: #cbae6e;
+    --ok: #63c5cc;
+    --ok-soft: #0f3439;
+    --no: #ff9a8f;
+    --no-soft: #3d201f;
+    --demo: #4a3b0c;
+    --demofg: #ffe9a3;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --onpri: #0d1b36;
+  --bg: #08111f;
+  --card: #111f3d;
+  --sunken: #0c1830;
+  --fg: #eef1f6;
+  --mut: #a9b4cc;
+  --line: #27385e;
+  --pri: #cbae6e;
+  --pri-ink: #dcc48c;
+  --pri-soft: #27324c;
+  --head: #17294d;
+  --acc: #cbae6e;
+  --ok: #63c5cc;
+  --ok-soft: #0f3439;
+  --no: #ff9a8f;
+  --no-soft: #3d201f;
+  --demo: #4a3b0c;
+  --demofg: #ffe9a3;
+  --shadow: none;
+  color-scheme: dark;
+}
