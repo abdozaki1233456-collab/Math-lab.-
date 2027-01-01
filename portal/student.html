@@ -12,7 +12,7 @@
 /* 2) الأساس */
 body{background:var(--bg);color:var(--fg);font:var(--t-md)/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;direction:rtl}
 .wrap{max-width:780px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 104px;display:flex;flex-direction:column;gap:var(--s3)}
-h1{margin:0;font-size:20px;font-weight:800;line-height:1.5}.brand{display:inline-flex;align-items:center;gap:8px;font-family:Sora,sans-serif;letter-spacing:.06em}.brand svg{width:30px;height:26px;flex:none}header p{margin:0;font-size:var(--t-sm);opacity:.92}
+h1{margin:0;font-size:20px;font-weight:700;line-height:1.5}.brand{display:inline-flex;align-items:center;gap:8px;font-family:Sora,sans-serif;letter-spacing:.06em}.brand svg{width:30px;height:26px;flex:none}header p{margin:0;font-size:var(--t-sm);opacity:.92}
 a{color:var(--pri-ink)}
 h2{font-size:17px;margin:0;line-height:1.6}h3{font-size:14px;margin:var(--s1) 0 0;color:var(--mut)}p{margin:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -41,7 +41,7 @@ label{display:flex;flex-direction:column;gap:var(--s1);font-size:var(--t-sm);col
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.row:empty{display:none}.grow{flex:1 1 140px}
 .ln{display:flex;gap:var(--s2);justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:var(--s2) 0}.ln:last-of-type{border-bottom:0}.ln>div{min-width:0;overflow-wrap:anywhere}
 .who{display:flex;align-items:center;gap:var(--s3);min-width:0;flex:1}
-.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--pri-soft);color:var(--pri-ink);display:grid;place-items:center;font-weight:800}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--pri-soft);color:var(--pri-ink);display:grid;place-items:center;font-weight:700}
 .mut{color:var(--mut);font-size:var(--t-sm)}.ok{color:var(--ok)}.bad{color:var(--no)}
 .demo{background:var(--demo);color:var(--demofg);border-radius:var(--r);padding:var(--s2) var(--s3);font-weight:600}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s2);padding:var(--s4) 0}
@@ -57,18 +57,18 @@ header{background:var(--head);color:#fff;padding:var(--s3) var(--s4);border-radi
 #thm{flex:none;width:var(--tap);padding:0;display:grid;place-items:center;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;border-radius:50%}#thm svg{width:22px;height:22px}
 header .seg{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.18)}header .seg>button{color:#fff}header .seg>button[aria-pressed=true]{background:#fff;color:#0d1b36}
 /* 8) عنوان الصفحة */
-.pagehead{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}.pagehead h2{font-size:var(--t-xl);font-weight:800}
+.pagehead{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}.pagehead h2{font-size:var(--t-xl);font-weight:700}
 .pagehead button{display:grid;place-items:center;padding:0;width:var(--tap);font-size:var(--t-xl);line-height:1}
 /* 9) التنقل: شريط سفلي للموبايل */
 nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:5px max(4px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px))}
 nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;font-size:11px;line-height:1.5;gap:2px}nav svg{width:22px;height:22px}
-nav button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri-ink);font-weight:800}
+nav button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri-ink);font-weight:700}
 /* 10) الرئيسية */
 .dash{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);grid-template-areas:"next" "stats" "quick" "follow" "bk"}
 .a-next{grid-area:next}.a-stats{grid-area:stats}.a-quick{grid-area:quick}.a-follow{grid-area:follow}.a-bk{grid-area:bk}
 .a-next{border-right:4px solid var(--acc)}
 .big{font-size:var(--t-xl)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);display:flex;flex-direction:column;line-height:1.5;box-shadow:var(--shadow)}.stat b{font-size:26px;font-weight:800;color:var(--pri-ink);font-variant-numeric:tabular-nums}.stat span{font-size:var(--t-sm);font-weight:600}.stat small{font-size:var(--t-xs);color:var(--mut)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);display:flex;flex-direction:column;line-height:1.5;box-shadow:var(--shadow)}.stat b{font-size:26px;font-weight:700;color:var(--pri-ink);font-variant-numeric:tabular-nums}.stat span{font-size:var(--t-sm);font-weight:600}.stat small{font-size:var(--t-xs);color:var(--mut)}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}.quick button{min-height:60px;font-weight:700}
 /* 11) الجداول والتقارير */
 .scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:var(--s1) var(--s2);text-align:right;white-space:nowrap}th{font-size:var(--t-sm);color:var(--mut)}
@@ -174,7 +174,7 @@ IC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
 var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
 var LVL=['','سهل','متوسط','صعب'];
-function until(d){return new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
+function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
 function span(c){return new Date(c.ends)-new Date(c.starts)<=864e5*1.5?'تحدي يومي':'تحدي أسبوعي'}
 function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 /* الشارات: الشرط ظاهر للطالب، والتحقق في الخادم */
@@ -210,7 +210,7 @@ function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوص
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
 var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
 var LVL=['','سهل','متوسط','صعب'];
-function until(d){return new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
+function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
 function span(c){return new Date(c.ends)-new Date(c.starts)<=864e5*1.5?'تحدي يومي':'تحدي أسبوعي'}
 function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 /* الشارات: الشرط ظاهر للطالب، والتحقق في الخادم */
@@ -292,15 +292,16 @@ function quizView(){var l=book().find(function(x){return x.id===QZ.id}),d=QZ.dat
   d.questions.map(function(q,i){return card('<fieldset style="border:0;padding:0;margin:0"><legend><b>'+(i+1)+'. '+mathQ(q.q)+'</b></legend>'+q.options.map(function(o,j){return'<label class="chk"><input type="radio" name="q'+i+'" value="'+j+'"'+(review?' disabled'+(q.answer===j?' checked':''):' required')+'><span>'+opt(o)+'</span></label>'}).join('')+'</fieldset>')}).join('')+
   (review?'':'<button class="go">تسليم الإجابات</button>')+'</form>'}
 /* الشهادة: صورة يقدر الطالب ينزلها */
+if(window.document&&document.fonts){document.fonts.load("700 40px 'IBM Plex Sans Arabic'",'شهادة');document.fonts.load('700 40px Sora','ENG')}
 function certImage(u){var c=document.createElement('canvas');c.width=1200;c.height=850;var x=c.getContext('2d'),L=lessons(u),when='';
  L.forEach(function(l){var t=quiz(l.id).tries.find(function(t){return t.score/t.total>=PASS});if(t&&t.at>when)when=t.at});
- function text(t,y,s,col){x.fillStyle=col||'#0d1b36';x.font='700 '+s+'px system-ui,sans-serif';x.fillText(t,600,y,1060)}
+ function text(t,y,s,col){x.fillStyle=col||'#0d1b36';x.font='700 '+s+"px "+(/^[A-Z ]+$/.test(t)?'Sora,':'')+"'IBM Plex Sans Arabic',system-ui,sans-serif";x.fillText(t,600,y,1060)}
  x.fillStyle='#fff';x.fillRect(0,0,1200,850);x.strokeStyle='#0d1b36';x.lineWidth=16;x.strokeRect(30,30,1140,790);x.strokeStyle='#9a7b3c';x.lineWidth=3;x.strokeRect(55,55,1090,740);
  x.direction='rtl';x.textAlign='center';
  x.save();x.translate(549,66);x.lineWidth=9;x.lineCap='butt';x.lineJoin='miter';x.strokeStyle='#0d1b36';x.stroke(new Path2D('M8 60L20 54L36 86H94M36 86L54 16H94'));x.strokeStyle='#9a7b3c';x.stroke(new Path2D('M45 51H82'));x.restore();
  text('شهادة إنجاز',225,66);text('تُمنح للطالب/ة',295,34);text(S.profile.name,385,60);
  text(u==='all'?'لإتمام منهج الرياضيات كاملًا':'لإتمام الوحدة '+UNAME[u-1]+': '+units()[u-1],470,36);
- text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('ar-EG'),620,28);x.direction='ltr';text('ENG MATH',705,40);text('BY ABDO ZAKI',735,20,'#7a6230');x.direction='rtl';text('الرياضيات بعقلية مهندس',775,24,'#146c73');
+ text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('en-CA'),620,28);x.direction='ltr';text('ENG MATH',705,40);text('BY ABDO ZAKI',735,20,'#7a6230');x.direction='rtl';text('الرياضيات بعقلية مهندس',775,24,'#146c73');
  return c.toDataURL('image/png')}
 function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}

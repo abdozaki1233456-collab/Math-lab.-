@@ -4,7 +4,7 @@ var busy=false,again=false,last=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 function on(){return ls('mathlab_autosync')==='1'&&Api.signedIn()}
 function status(t){ls('mathlab_sync_status',t);var el=document.getElementById('syncst');if(el)el.textContent=t}
-function now(){return new Date().toLocaleString('ar-EG',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'})}
+function now(){return new Date().toLocaleString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'})}
 function payload(g,server){var d={};try{d=JSON.parse(ls('mathlab'))||{}}catch(e){return null}
  var get=function(k){var x=d[(g==='g6'?'g6_':'')+'real_'+k];return x&&x.items||[]},ok={},ids={};
  server.forEach(function(s){if(s.grade===g&&s.guardian_consent_at)ok[s.legacy_id]=1});

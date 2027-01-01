@@ -1,7 +1,7 @@
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
 var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
 var LVL=['','سهل','متوسط','صعب'];
-function until(d){return new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
+function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
 function span(c){return new Date(c.ends)-new Date(c.starts)<=864e5*1.5?'تحدي يومي':'تحدي أسبوعي'}
 function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 /* الشارات: الشرط ظاهر للطالب، والتحقق في الخادم */

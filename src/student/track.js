@@ -78,7 +78,7 @@ function fileView(s){var i=info(s);return'<div class="row noprint">'+btn('t_back
 function reco(id,v){try{if(v===undefined)return localStorage.getItem('mathlab_reco_'+id)||'';localStorage.setItem('mathlab_reco_'+id,v)}catch(e){return''}}
 function reportView(s){var i=info(s),strong=i.skills.filter(function(k){return k.pct>=75}),weak=i.skills.filter(function(k){return k.pct<60}),names=function(a){return a.length?a.map(function(k){return esc(k.n)+' ('+k.pct+'%)'}).join('، '):'—'};
  return'<div class="row noprint">'+btn('t_file','رجوع للملف',s.id)+btn('t_print','حفظ PDF / طباعة','','go')+'</div>'+
- card('<h2><bdi dir="ltr">ENG MATH | Abdo Zaki</bdi></h2><p class="mut">الرياضيات بعقلية مهندس</p><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
+ card('<h2><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="var(--fg)" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="var(--acc)" d="M45 51H82"/></svg>ENG MATH | Abdo Zaki</bdi></h2><p class="mut">الرياضيات بعقلية مهندس</p><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
  card('<h2>نقاط القوة والضعف</h2><p><b>القوة:</b> '+names(strong)+'</p><p><b>محتاج تقوية:</b> '+names(weak)+'</p>')+sections(s,i)+
  card('<h2>توصيات المدرس</h2><label class="noprint">اكتب التوصيات<textarea id="rc_t" data-id="'+s.id+'" maxlength="1500">'+esc(reco(s.id))+'</textarea></label><p id="rc_p" style="white-space:pre-wrap">'+esc(reco(s.id))+'</p>')}
 function trackView(){if(!view)return null;var s=list.find(function(x){return x.id===view.id});

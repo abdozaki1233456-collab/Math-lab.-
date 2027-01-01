@@ -10,7 +10,7 @@
 /* 2) الأساس */
 body{background:var(--bg);color:var(--fg);font:var(--t-md)/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;direction:rtl}
 .wrap{max-width:780px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 104px;display:flex;flex-direction:column;gap:var(--s3)}
-h1{margin:0;font-size:20px;font-weight:800;line-height:1.5}.brand{display:inline-flex;align-items:center;gap:8px;font-family:Sora,sans-serif;letter-spacing:.06em}.brand svg{width:30px;height:26px;flex:none}header p{margin:0;font-size:var(--t-sm);opacity:.92}
+h1{margin:0;font-size:20px;font-weight:700;line-height:1.5}.brand{display:inline-flex;align-items:center;gap:8px;font-family:Sora,sans-serif;letter-spacing:.06em}.brand svg{width:30px;height:26px;flex:none}header p{margin:0;font-size:var(--t-sm);opacity:.92}
 a{color:var(--pri-ink)}
 h2{font-size:17px;margin:0;line-height:1.6}h3{font-size:14px;margin:var(--s1) 0 0;color:var(--mut)}p{margin:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -39,7 +39,7 @@ label{display:flex;flex-direction:column;gap:var(--s1);font-size:var(--t-sm);col
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.row:empty{display:none}.grow{flex:1 1 140px}
 .ln{display:flex;gap:var(--s2);justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:var(--s2) 0}.ln:last-of-type{border-bottom:0}.ln>div{min-width:0;overflow-wrap:anywhere}
 .who{display:flex;align-items:center;gap:var(--s3);min-width:0;flex:1}
-.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--pri-soft);color:var(--pri-ink);display:grid;place-items:center;font-weight:800}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--pri-soft);color:var(--pri-ink);display:grid;place-items:center;font-weight:700}
 .mut{color:var(--mut);font-size:var(--t-sm)}.ok{color:var(--ok)}.bad{color:var(--no)}
 .demo{background:var(--demo);color:var(--demofg);border-radius:var(--r);padding:var(--s2) var(--s3);font-weight:600}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s2);padding:var(--s4) 0}
@@ -55,18 +55,18 @@ header{background:var(--head);color:#fff;padding:var(--s3) var(--s4);border-radi
 #thm{flex:none;width:var(--tap);padding:0;display:grid;place-items:center;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;border-radius:50%}#thm svg{width:22px;height:22px}
 header .seg{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.18)}header .seg>button{color:#fff}header .seg>button[aria-pressed=true]{background:#fff;color:#0d1b36}
 /* 8) عنوان الصفحة */
-.pagehead{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}.pagehead h2{font-size:var(--t-xl);font-weight:800}
+.pagehead{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}.pagehead h2{font-size:var(--t-xl);font-weight:700}
 .pagehead button{display:grid;place-items:center;padding:0;width:var(--tap);font-size:var(--t-xl);line-height:1}
 /* 9) التنقل: شريط سفلي للموبايل */
 nav{position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:5px max(4px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px))}
 nav button{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;font-size:11px;line-height:1.5;gap:2px}nav svg{width:22px;height:22px}
-nav button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri-ink);font-weight:800}
+nav button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri-ink);font-weight:700}
 /* 10) الرئيسية */
 .dash{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);grid-template-areas:"next" "stats" "quick" "follow" "bk"}
 .a-next{grid-area:next}.a-stats{grid-area:stats}.a-quick{grid-area:quick}.a-follow{grid-area:follow}.a-bk{grid-area:bk}
 .a-next{border-right:4px solid var(--acc)}
 .big{font-size:var(--t-xl)}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);display:flex;flex-direction:column;line-height:1.5;box-shadow:var(--shadow)}.stat b{font-size:26px;font-weight:800;color:var(--pri-ink);font-variant-numeric:tabular-nums}.stat span{font-size:var(--t-sm);font-weight:600}.stat small{font-size:var(--t-xs);color:var(--mut)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);display:flex;flex-direction:column;line-height:1.5;box-shadow:var(--shadow)}.stat b{font-size:26px;font-weight:700;color:var(--pri-ink);font-variant-numeric:tabular-nums}.stat span{font-size:var(--t-sm);font-weight:600}.stat small{font-size:var(--t-xs);color:var(--mut)}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}.quick button{min-height:60px;font-weight:700}
 /* 11) الجداول والتقارير */
 .scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:var(--s1) var(--s2);text-align:right;white-space:nowrap}th{font-size:var(--t-sm);color:var(--mut)}
@@ -99,7 +99,7 @@ summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;jus
 .bdgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);list-style:none;margin:0;padding:0}.bdg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:var(--s3);border-radius:12px;background:var(--sunken)}.bdg svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.45}.bdg.on{background:var(--ok-soft)}.bdg.on svg{stroke:var(--ok);opacity:1}.bdg .st{font-weight:700;font-size:var(--t-sm)}.bdg.on .st{color:var(--ok)}
 textarea{min-height:80px}.card .card{box-shadow:none;border:1px solid var(--sunken)}
 @media print{header,.demo,.noprint,#toast,#nav,.wrap>p{display:none!important}.card{break-inside:avoid;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="#fff" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="#cbae6e" d="M45 51H82"/></svg>ENG MATH</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header><div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>
+</style></head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="#fff" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="#cbae6e" d="M45 51H82"/></svg>ENG MATH</bdi></h1><p>حسابات الطلاب (تجريبي)، BY ABDO ZAKI</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header><div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 /* {..} = تعبير رياضي من اليسار لليمين، و a/b داخله كسر */
@@ -198,7 +198,7 @@ function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوص
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
 var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
 var LVL=['','سهل','متوسط','صعب'];
-function until(d){return new Date(d).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
+function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
 function span(c){return new Date(c.ends)-new Date(c.starts)<=864e5*1.5?'تحدي يومي':'تحدي أسبوعي'}
 function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),next=50*(n+1)*n;return{n:n,from:from,next:next,pct:Math.floor((total-from)/(next-from)*100)}}
 /* الشارات: الشرط ظاهر للطالب، والتحقق في الخادم */
@@ -285,7 +285,7 @@ function fileView(s){var i=info(s);return'<div class="row noprint">'+btn('t_back
 function reco(id,v){try{if(v===undefined)return localStorage.getItem('mathlab_reco_'+id)||'';localStorage.setItem('mathlab_reco_'+id,v)}catch(e){return''}}
 function reportView(s){var i=info(s),strong=i.skills.filter(function(k){return k.pct>=75}),weak=i.skills.filter(function(k){return k.pct<60}),names=function(a){return a.length?a.map(function(k){return esc(k.n)+' ('+k.pct+'%)'}).join('، '):'—'};
  return'<div class="row noprint">'+btn('t_file','رجوع للملف',s.id)+btn('t_print','حفظ PDF / طباعة','','go')+'</div>'+
- card('<h2><bdi dir="ltr">ENG MATH | Abdo Zaki</bdi></h2><p class="mut">الرياضيات بعقلية مهندس</p><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
+ card('<h2><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="var(--fg)" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="var(--acc)" d="M45 51H82"/></svg>ENG MATH | Abdo Zaki</bdi></h2><p class="mut">الرياضيات بعقلية مهندس</p><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
  card('<h2>نقاط القوة والضعف</h2><p><b>القوة:</b> '+names(strong)+'</p><p><b>محتاج تقوية:</b> '+names(weak)+'</p>')+sections(s,i)+
  card('<h2>توصيات المدرس</h2><label class="noprint">اكتب التوصيات<textarea id="rc_t" data-id="'+s.id+'" maxlength="1500">'+esc(reco(s.id))+'</textarea></label><p id="rc_p" style="white-space:pre-wrap">'+esc(reco(s.id))+'</p>')}
 function trackView(){if(!view)return null;var s=list.find(function(x){return x.id===view.id});
