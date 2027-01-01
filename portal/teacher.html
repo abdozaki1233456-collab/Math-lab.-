@@ -1,16 +1,17 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>لوحة حسابات الطلاب</title><style>
-/* MATH LAB design system — ورق رسم بياني: أزرق هادئ، أبيض، رمادي فاتح */
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0d1b36"><link rel="icon" href="../icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Sora:wght@600;700&display=swap"><title>لوحة حسابات الطلاب</title><style>
+/* ENG MATH design system: كحلي، ذهبي هادئ، أبيض، تيل */
 /* 1) الرموز: ألوان، خط، مسافات، حواف. أي واجهة (مدرس أو طالب) تستخدم الرموز دي فقط */
-:root{--bg:#f3f6fa;--card:#fff;--sunken:#eef2f8;--fg:#142338;--mut:#546580;--line:#dbe3ee;--pri:#1457a8;--onpri:#fff;--pri-ink:#104a91;--pri-soft:#e5eefa;--head:#1457a8;--acc:#d92d6a;--ok:#14703f;--ok-soft:#e4f4ea;--no:#ab231c;--no-soft:#fceae8;--demo:#fff3c4;--demofg:#5c4600;--shadow:0 1px 2px rgba(20,35,56,.07);
+:root{--bg:#eef1f6;--card:#fff;--sunken:#e6eaf2;--fg:#0d1b36;--mut:#4a5670;--line:#d8deea;--pri:#0d1b36;--onpri:#fff;--pri-ink:#17294d;--pri-soft:#e3e8f2;--head:#0d1b36;--acc:#9a7b3c;--ok:#146c73;--ok-soft:#e0f0f1;--no:#ab231c;--no-soft:#fceae8;--demo:#fff3c4;--demofg:#5c4600;--shadow:0 1px 2px rgba(20,35,56,.07);
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
 --t-xs:12px;--t-sm:13px;--t-md:15px;--t-lg:18px;--t-xl:24px;
 --r-s:8px;--r:12px;--r-l:16px;--tap:44px;--nav-w:208px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1420;--card:#162133;--sunken:#111b2b;--fg:#e8eff9;--mut:#9fb1cb;--line:#28374f;--pri:#2f6fc0;--pri-ink:#8fbcf5;--pri-soft:#1d3254;--head:#173a6b;--acc:#ff6f9f;--ok:#6fd39a;--ok-soft:#123526;--no:#ff9a8f;--no-soft:#3d201f;--demo:#4a3b0c;--demofg:#ffe9a3;--shadow:none;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d1420;--card:#162133;--sunken:#111b2b;--fg:#e8eff9;--mut:#9fb1cb;--line:#28374f;--pri:#2f6fc0;--pri-ink:#8fbcf5;--pri-soft:#1d3254;--head:#173a6b;--acc:#ff6f9f;--ok:#6fd39a;--ok-soft:#123526;--no:#ff9a8f;--no-soft:#3d201f;--demo:#4a3b0c;--demofg:#ffe9a3;--shadow:none;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--onpri:#0d1b36;--bg:#08111f;--card:#111f3d;--sunken:#0c1830;--fg:#eef1f6;--mut:#a9b4cc;--line:#27385e;--pri:#cbae6e;--pri-ink:#dcc48c;--pri-soft:#27324c;--head:#17294d;--acc:#cbae6e;--ok:#63c5cc;--ok-soft:#0f3439;--no:#ff9a8f;--no-soft:#3d201f;--demo:#4a3b0c;--demofg:#ffe9a3;--shadow:none;color-scheme:dark}}
+:root[data-theme=dark]{--onpri:#0d1b36;--bg:#08111f;--card:#111f3d;--sunken:#0c1830;--fg:#eef1f6;--mut:#a9b4cc;--line:#27385e;--pri:#cbae6e;--pri-ink:#dcc48c;--pri-soft:#27324c;--head:#17294d;--acc:#cbae6e;--ok:#63c5cc;--ok-soft:#0f3439;--no:#ff9a8f;--no-soft:#3d201f;--demo:#4a3b0c;--demofg:#ffe9a3;--shadow:none;color-scheme:dark}
 /* 2) الأساس */
-body{background:var(--bg);color:var(--fg);font:var(--t-md)/1.7 'Cairo',Tahoma,sans-serif;direction:rtl}
+body{background:var(--bg);color:var(--fg);font:var(--t-md)/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif;direction:rtl}
 .wrap{max-width:780px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 104px;display:flex;flex-direction:column;gap:var(--s3)}
-h1{margin:0;font-size:20px;font-weight:800;line-height:1.5}header p{margin:0;font-size:var(--t-sm);opacity:.92}
+h1{margin:0;font-size:20px;font-weight:800;line-height:1.5}.brand{display:inline-flex;align-items:center;gap:8px;font-family:Sora,sans-serif;letter-spacing:.06em}.brand svg{width:30px;height:26px;flex:none}header p{margin:0;font-size:var(--t-sm);opacity:.92}
+a{color:var(--pri-ink)}
 h2{font-size:17px;margin:0;line-height:1.6}h3{font-size:14px;margin:var(--s1) 0 0;color:var(--mut)}p{margin:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}img{max-width:100%;height:auto}
@@ -49,10 +50,10 @@ button.item>span{display:flex;flex-direction:column;align-items:flex-start;min-w
 .seg>button{flex:1;border:0;background:transparent;border-radius:var(--r-s);color:var(--mut);padding-inline:var(--s2)}
 .seg>button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
 /* 7) الرأس */
-header{background:var(--head);color:var(--onpri);padding:var(--s3) var(--s4);border-radius:0 0 var(--r-l) var(--r-l);border-bottom:4px solid var(--acc);background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;display:flex;flex-direction:column;gap:var(--s2)}
+header{background:var(--head);color:#fff;padding:var(--s3) var(--s4);border-radius:0 0 var(--r-l) var(--r-l);border-bottom:4px solid var(--acc);background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;display:flex;flex-direction:column;gap:var(--s2)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}
 #thm{flex:none;width:var(--tap);padding:0;display:grid;place-items:center;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;border-radius:50%}#thm svg{width:22px;height:22px}
-header .seg{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.18)}header .seg>button{color:#fff}header .seg>button[aria-pressed=true]{background:#fff;color:#10427f}
+header .seg{background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.18)}header .seg>button{color:#fff}header .seg>button[aria-pressed=true]{background:#fff;color:#0d1b36}
 /* 8) عنوان الصفحة */
 .pagehead{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}.pagehead h2{font-size:var(--t-xl);font-weight:800}
 .pagehead button{display:grid;place-items:center;padding:0;width:var(--tap);font-size:var(--t-xl);line-height:1}
@@ -92,13 +93,13 @@ body{margin:0}h1{font-size:17px}
 .chip{flex:none;border-radius:99px;padding:0 var(--s3);font-size:var(--t-sm);font-weight:700;background:var(--sunken)}.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.no{background:var(--no-soft);color:var(--no)}.chip.warn{background:var(--demo);color:var(--demofg)}
 .score{font-size:var(--t-lg);color:var(--pri-ink)}
 summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;justify-content:space-between;list-style:none}summary::after{content:"+";font-size:var(--t-xl);color:var(--pri-ink)}details[open]>summary::after{content:"−"}
-#me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#10427f}
+#me{flex:none;background:rgba(255,255,255,.14);border-color:transparent;color:#fff;font-size:var(--t-sm)}#me[aria-pressed=true]{background:#fff;color:#0d1b36}
 .tools{display:flex;gap:var(--s2)}
 .dl{display:flex;align-items:center;justify-content:center;min-height:var(--tap);font-weight:700;color:var(--pri-ink)}fieldset label.chk span,.chf label.chk span{flex:1}fieldset label.chk input[type=radio],.chf label.chk input[type=radio]{flex:none;width:22px;height:22px;min-width:0;min-height:0;padding:0;margin:0}fieldset label.chk,.chf label.chk{min-height:var(--tap)}
 .bdgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);list-style:none;margin:0;padding:0}.bdg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:var(--s3);border-radius:12px;background:var(--sunken)}.bdg svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.45}.bdg.on{background:var(--ok-soft)}.bdg.on svg{stroke:var(--ok);opacity:1}.bdg .st{font-weight:700;font-size:var(--t-sm)}.bdg.on .st{color:var(--ok)}
 textarea{min-height:80px}.card .card{box-shadow:none;border:1px solid var(--sunken)}
 @media print{header,.demo,.noprint,#toast,#nav,.wrap>p{display:none!important}.card{break-inside:avoid;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header><div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>
+</style></head><body><div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="#fff" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="#cbae6e" d="M45 51H82"/></svg>ENG MATH</bdi></h1><p>حسابات الطلاب (تجريبي)</p></div><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></header><div class="demo">للتجربة: أضف طلابًا وهميين فقط</div><main id="main" style="display:flex;flex-direction:column;gap:12px"></main><p style="text-align:center"><a href="../">رجوع للتطبيق</a></p><div id="toast" hidden></div></div><script>
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 /* {..} = تعبير رياضي من اليسار لليمين، و a/b داخله كسر */
@@ -120,7 +121,7 @@ var THEMES=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']],th
 try{var th=localStorage.getItem('mathlab_theme');if(th==='light'||th==='dark')theme=th}catch(e){}
 function isDark(){return theme==='dark'||(theme==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)}
 function paintTheme(){var r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
- var d=isDark(),m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#173a6b':'#1457a8';
+ var d=isDark(),m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17294d':'#0d1b36';
  var b=$('thm');if(b){b.innerHTML=ico(d?'sun':'moon');b.setAttribute('aria-label',d?'تفعيل المظهر الفاتح':'تفعيل المظهر الداكن')}
  var o=document.querySelectorAll('[data-a=theme]:not(#thm)');for(var i=0;i<o.length;i++)o[i].setAttribute('aria-pressed',o[i].dataset.v===theme)}
 function setTheme(v){theme=v==='toggle'?(isDark()?'light':'dark'):v;try{if(theme==='auto')localStorage.removeItem('mathlab_theme');else localStorage.setItem('mathlab_theme',theme)}catch(e){}paintTheme()}
@@ -284,7 +285,7 @@ function fileView(s){var i=info(s);return'<div class="row noprint">'+btn('t_back
 function reco(id,v){try{if(v===undefined)return localStorage.getItem('mathlab_reco_'+id)||'';localStorage.setItem('mathlab_reco_'+id,v)}catch(e){return''}}
 function reportView(s){var i=info(s),strong=i.skills.filter(function(k){return k.pct>=75}),weak=i.skills.filter(function(k){return k.pct<60}),names=function(a){return a.length?a.map(function(k){return esc(k.n)+' ('+k.pct+'%)'}).join('، '):'—'};
  return'<div class="row noprint">'+btn('t_file','رجوع للملف',s.id)+btn('t_print','حفظ PDF / طباعة','','go')+'</div>'+
- card('<h2><bdi dir="ltr">Math Lab | Abdo Zaki</bdi></h2><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
+ card('<h2><bdi dir="ltr">ENG MATH | Abdo Zaki</bdi></h2><p class="mut">الرياضيات بعقلية مهندس</p><h3>تقرير الطالب: '+esc(s.name)+'</h3>'+row('تاريخ التقرير',today())+head(s)+row('متوسط الدرجات',pct(i.avg)))+
  card('<h2>نقاط القوة والضعف</h2><p><b>القوة:</b> '+names(strong)+'</p><p><b>محتاج تقوية:</b> '+names(weak)+'</p>')+sections(s,i)+
  card('<h2>توصيات المدرس</h2><label class="noprint">اكتب التوصيات<textarea id="rc_t" data-id="'+s.id+'" maxlength="1500">'+esc(reco(s.id))+'</textarea></label><p id="rc_p" style="white-space:pre-wrap">'+esc(reco(s.id))+'</p>')}
 function trackView(){if(!view)return null;var s=list.find(function(x){return x.id===view.id});

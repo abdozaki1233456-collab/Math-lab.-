@@ -1,13 +1,13 @@
 {
- "name": "MATH LAB",
- "short_name": "MATH LAB",
+ "name": "ENG MATH",
+ "short_name": "ENG MATH",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f2f6fb",
- "theme_color": "#1457a8",
+ "background_color": "#0d1b36",
+ "theme_color": "#0d1b36",
  "icons": [
   {
    "src": "icon-192.png",

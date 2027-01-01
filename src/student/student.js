@@ -49,12 +49,13 @@ function quizView(){var l=book().find(function(x){return x.id===QZ.id}),d=QZ.dat
 /* الشهادة: صورة يقدر الطالب ينزلها */
 function certImage(u){var c=document.createElement('canvas');c.width=1200;c.height=850;var x=c.getContext('2d'),L=lessons(u),when='';
  L.forEach(function(l){var t=quiz(l.id).tries.find(function(t){return t.score/t.total>=PASS});if(t&&t.at>when)when=t.at});
- function text(t,y,s,col){x.fillStyle=col||'#16233a';x.font='700 '+s+'px system-ui,sans-serif';x.fillText(t,600,y,1060)}
- x.fillStyle='#fff';x.fillRect(0,0,1200,850);x.strokeStyle='#1656a8';x.lineWidth=16;x.strokeRect(30,30,1140,790);x.strokeStyle='#d6336c';x.lineWidth=3;x.strokeRect(55,55,1090,740);
+ function text(t,y,s,col){x.fillStyle=col||'#0d1b36';x.font='700 '+s+'px system-ui,sans-serif';x.fillText(t,600,y,1060)}
+ x.fillStyle='#fff';x.fillRect(0,0,1200,850);x.strokeStyle='#0d1b36';x.lineWidth=16;x.strokeRect(30,30,1140,790);x.strokeStyle='#9a7b3c';x.lineWidth=3;x.strokeRect(55,55,1090,740);
  x.direction='rtl';x.textAlign='center';
- text('شهادة إنجاز',175,72,'#1656a8');text('تُمنح للطالب/ة',275,34);text(S.profile.name,375,60);
+ x.save();x.translate(549,66);x.lineWidth=9;x.lineCap='butt';x.lineJoin='miter';x.strokeStyle='#0d1b36';x.stroke(new Path2D('M8 60L20 54L36 86H94M36 86L54 16H94'));x.strokeStyle='#9a7b3c';x.stroke(new Path2D('M45 51H82'));x.restore();
+ text('شهادة إنجاز',225,66);text('تُمنح للطالب/ة',295,34);text(S.profile.name,385,60);
  text(u==='all'?'لإتمام منهج الرياضيات كاملًا':'لإتمام الوحدة '+UNAME[u-1]+': '+units()[u-1],470,36);
- text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('ar-EG'),620,28);text('Math Lab | Abdo Zaki',735,34,'#1656a8');
+ text(S.profile.grade,535,30);text(new Date(when).toLocaleDateString('ar-EG'),620,28);x.direction='ltr';text('ENG MATH',705,40);text('BY ABDO ZAKI',735,20,'#7a6230');x.direction='rtl';text('الرياضيات بعقلية مهندس',775,24,'#146c73');
  return c.toDataURL('image/png')}
 function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}

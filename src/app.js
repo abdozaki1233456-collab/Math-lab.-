@@ -59,7 +59,7 @@ var THEMES=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']],th
 try{var th=localStorage.getItem('mathlab_theme');if(th==='light'||th==='dark')theme=th}catch(e){}
 function isDark(){return theme==='dark'||(theme==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)}
 function paintTheme(){var r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);
- var d=isDark(),m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#173a6b':'#1457a8';
+ var d=isDark(),m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#17294d':'#0d1b36';
  var b=$('thm');if(b){b.innerHTML=ico(d?'sun':'moon');b.setAttribute('aria-label',d?'تفعيل المظهر الفاتح':'تفعيل المظهر الداكن')}
  var o=document.querySelectorAll('[data-a=theme]:not(#thm)');for(var i=0;i<o.length;i++)o[i].setAttribute('aria-pressed',o[i].dataset.v===theme)}
 function setTheme(v){theme=v==='toggle'?(isDark()?'light':'dark'):v;try{if(theme==='auto')localStorage.removeItem('mathlab_theme');else localStorage.setItem('mathlab_theme',theme)}catch(e){}paintTheme()}
@@ -230,7 +230,7 @@ function mergeItem(k,a,b){if(!a)return b;if(k==='tests'){if(a.skills.length!==b.
  if(k==='att')return Object.assign({},a,b,{p:Object.assign({},a.p,b.p)});return b}
 function plan(text){var inc={},noTag=false,t=text.replace(/^\ufeff/,'').trim(),other=ws==='demo'?'حقيقي':'تجريبي';
  var wrong=function(){fail('الملف ده بتاع البيانات ال'+(ws==='demo'?'حقيقية':'تجريبية')+'، وانت في وضع «'+kindName()+'». غيّر الوضع الأول.')};
- if(t[0]==='{'){var o;try{o=JSON.parse(t)}catch(e){fail('ملف JSON تالف.')}if(o.app!=='MATH LAB')fail('الملف مش نسخة من MATH LAB.');if((o.grade||'p1')!==grade)fail('الملف ده بتاع '+(o.grade==='g6'?'سادسة ابتدائي':'أولى إعدادي')+'. اختار الصف ده من فوق الأول.');if(o.space!==ws&&KINDS.some(function(k){return o[k]}))wrong();KINDS.concat('curriculum','papers').forEach(function(k){if(o[k])inc[k]=ARR(o[k]).map(CLEAN[k])})}
+ if(t[0]==='{'){var o;try{o=JSON.parse(t)}catch(e){fail('ملف JSON تالف.')}if(o.app!=='MATH LAB')fail('الملف مش نسخة من ENG MATH / Math Lab.');if((o.grade||'p1')!==grade)fail('الملف ده بتاع '+(o.grade==='g6'?'سادسة ابتدائي':'أولى إعدادي')+'. اختار الصف ده من فوق الأول.');if(o.space!==ws&&KINDS.some(function(k){return o[k]}))wrong();KINDS.concat('curriculum','papers').forEach(function(k){if(o[k])inc[k]=ARR(o[k]).map(CLEAN[k])})}
  else{var r=parseCSV(t),h=r.shift()||[],tag=h.indexOf('النوع');
   if(tag>=0&&r.some(function(x){return x[tag]===other}))wrong();
   var is=function(x){return x.every(function(c,i){return h[i]===c})};
@@ -254,7 +254,7 @@ function importText(text){var msg=function(m){impNote=m;var e=$('imsg');if(e)e.t
  try{if(!text.trim())fail('اختار ملف أو الصق النص الأول.');var p=plan(text),at=ws;
   if(!p.added&&!p.changed){msg('الملف مطابق للموجود، مفيش تغيير.');return}
   ask('استيراد في وضع «'+kindName()+'»: هيتضاف '+p.added+' ويتعدّل '+p.changed+'. مفيش حاجة هتتمسح، لكن العناصر المعدّلة هتاخد قيم الملف.'+(p.noTag?' تنبيه: الملف مفيهوش عمود النوع، فتأكد إنه تبع الوضع ده.':''),'استورد',function(){if(at!==ws)return;sync();p=plan(text);if(!putMany(Object.keys(p.out).map(function(k){return[k,p.out[k]]}))){setTimeout(function(){msg('لم يتم الاستيراد: لم يُحفظ أي شيء من الملف.')});return}setTimeout(function(){msg('تم الاستيراد: '+p.added+' إضافة و'+p.changed+' تعديل.')})})}
- catch(e){msg(e.user?e.message:'تعذر قراءة الملف. تأكد إنه ملف صادر من MATH LAB.')}}
+ catch(e){msg(e.user?e.message:'تعذر قراءة الملف. تأكد إنه ملف صادر من ENG MATH أو Math Lab.')}}
 function paper(){var n=0,Q=get('exam'),one=function(key){n=0;return['mcq','tf','prob'].map(function(ty){var g=Q.filter(function(q){return q.type===ty});return g.length?'<h3>'+TY[ty]+'</h3>'+g.map(function(q){n++;return'<p><b>'+n+'.</b> '+mx(q.q)+' ('+q.marks+' د)</p>'+(ty==='mcq'?'<ol>'+q.opts.map(function(o){return'<li>'+mx(o)+'</li>'}).join('')+'</ol>':'')+(key?'<p>الإجابة: '+mx(ty==='prob'?q.ans:q.opts[q.ans])+' — '+mx(q.why)+'</p>':ty==='tf'?'<p>(      )</p>':ty==='prob'?'<p style="height:120px">الحل:</p>':'')}).join(''):''}).join('')};
  return'<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>اختبار التناسب</title><style>body{font:16px/1.9 Tahoma,sans-serif;margin:24px}.m{direction:ltr;unicode-bidi:isolate;display:inline-block}.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.3}.fr span:first-child{border-bottom:1.5px solid}.key{page-break-before:always}</style><body><h2>اختبار درس التناسب — الصف الأول الإعدادي</h2><p>الاسم: ........................</p>'+one(false)+'<div class="key"><h2>نموذج الإجابة</h2>'+one(true)+'</div></body></html>'}
 function send(name,text){if(grade==='g6')name='g6-'+name;var box=$('out');var show=function(m){if(box){box.hidden=false;box.value=text;$('msg').textContent=m}else say(m)};
