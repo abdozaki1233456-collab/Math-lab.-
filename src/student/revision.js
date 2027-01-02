@@ -2,7 +2,8 @@
 var RV=null;
 function rvTitle(id){var l=book().find(function(x){return x.id===id});return l?l.num+' '+l.title:id}
 function rvNeed(){return Object.keys(S.quiz||{}).filter(function(k){var q=S.quiz[k];return q.tries.length&&best(q).score/best(q).total<.8}).length}
-function revCard(){if(!window.Api)return'';var n=rvNeed();return card('<h2>المراجعة الذكية</h2><p class="mut">'+(n?'عندك '+n+' من الدروس محتاجة مراجعة.':'مفيش دروس محتاجة مراجعة دلوقتي.')+'</p>'+btn('tab','افتح المراجعة','rev',n?'go':''))}
+/* الكارت ما يظهرش قبل تشغيل ملف 009 على Supabase */
+function revCard(){if(!window.Api)return'';var s=S;if(s.rvOk===undefined){s.rvOk=false;Api.rpc('revision_list').then(function(){s.rvOk=true;if(S===s&&tab==='home')render()},function(){})}if(!s.rvOk)return'';var n=rvNeed();return card('<h2>المراجعة الذكية</h2><p class="mut">'+(n?'عندك '+n+' من الدروس محتاجة مراجعة.':'مفيش دروس محتاجة مراجعة دلوقتي.')+'</p>'+btn('tab','افتح المراجعة','rev',n?'go':''))}
 function openRev(id){var v=RV={id:id||null},done=function(k){return function(x){if(RV!==v)return;v[k]=x;if(k==='err')v.err=errText(x);render()}};
  Api.rpc('revision_list').then(done('list'),done('err'));if(id)Api.rpc('revision_get',{l:id}).then(done('data'),done('err'))}
 function rvCompare(b,a){return bar('قبل المراجعة',b)+bar('بعد المراجعة',a)+'<p class="'+(a>b?'ok':'mut')+'">'+(a>b?'اتحسنت '+(a-b)+'%':a===b?'نفس المستوى':'راجع التدريبات وحاول تاني')+'</p>'}

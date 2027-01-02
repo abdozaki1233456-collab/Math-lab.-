@@ -17,4 +17,7 @@ for(const theme of['light','dark']){done=false;posts.length=0;const c=await b.ne
   await p.click('text=ابدأ الاختبار القصير');await p.check('[name=c0][value="0"]');await p.click('#rvf button');await p.waitForSelector('text=اتحسنت 60%');assert.deepStrictEqual(posts[0],{l:'l1-1',a:[0]});assert(await fits());await shot(3);
   await p.click('text=رجوع للمراجعة');await p.waitForSelector('text=تمت المراجعة');console.log('PASS المراجعة من أولها لآخرها ('+theme+')')}catch(e){fail=1;console.log('FAIL',theme,e.message.split('\n')[0])}
  await c.close()}
+{const c=await b.newContext();await c.route('**/*',r=>{const u=new URL(r.request().url());if(u.host==='app.test')return r.fulfill({contentType:'text/html;charset=utf-8',body:html});if(!u.host.includes('supabase'))return r.abort();const t=u.pathname.split('/').pop();if(t==='revision_list')return r.fulfill({status:404,json:{code:'PGRST202'}});r.fulfill({json:t==='my_portal'?P:t==='study_plans'?[]:null})});
+ await c.addInitScript(()=>localStorage.setItem('mlportal_s','{"a":"x","r":"y","u":"z"}'));const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+ try{await p.goto('http://app.test/');await p.waitForSelector('text=إنجاز المنهج');await p.waitForTimeout(500);assert(!(await p.innerText('#main')).includes('المراجعة الذكية'));console.log('PASS قبل تشغيل ملف 009: الكارت مخفي')}catch(e){fail=1;console.log('FAIL 009',e.message.split('\n')[0])}await c.close()}
 if(errs.length){fail=1;console.log('FAIL',errs)}await b.close();process.exit(fail)})();
