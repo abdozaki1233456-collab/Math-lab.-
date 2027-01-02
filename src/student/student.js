@@ -71,16 +71,31 @@ function xpCard(){var x=S.xp;if(!x)return'';var t=+x.total||0,l=level(t);
 function badgeCard(){var b=S.xp&&S.xp.badges;if(!b)return'';var got=earned(b);
  return card('<h2>شاراتي ('+got.length+' من '+Object.keys(BDG).length+')</h2><ul class="bdgs">'+Object.keys(BDG).map(function(k){var on=got.indexOf(k)>=0,i=b[k]||{};
   return'<li class="bdg'+(on?' on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2l4 6 4-6M12 8a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/>'+(on?'<path d="M9 15l2 2 4-4"/>':'')+'</svg><b>'+BDG[k][0]+'</b><span class="mut">'+BDG[k][1]+'</span><span class="st">'+(on?'حصلت عليها':ltr(Math.min(+i.have||0,+i.need)+' / '+(+i.need)))+'</span></li>'}).join('')+'</ul>')}
-/* التحديات: محاولة واحدة، والنتيجة بعد انتهاء المدة */
-function chOne(c){var head='<div class="ln" style="border:0;padding:0"><b>'+span(c)+'</b>'+chip(LVL[c.level]||'',c.level===1?'ok':c.level===2?'warn':'no')+'</div><p><b>'+mathQ(c.q)+'</b></p>';
- if(!c.open){var ok=c.mine===c.answer;return'<div>'+head+c.options.map(function(o,i){return'<div class="'+(i===c.answer?'ok':'mut')+'">'+opt(o)+(i===c.answer?' ✓':'')+(i===c.mine?' (اختيارك)':'')+'</div>'}).join('')+'<p>'+(c.mine===null?chip('ما شاركتش','warn'):ok?chip('إجابتك صح','ok'):chip('إجابتك غلط','no'))+'</p></div>'}
- if(c.mine!==null)return'<div>'+head+'<p class="ok" role="status">اتسجلت إجابتك. النتيجة والنقاط يوم '+esc(until(c.ends))+'</p></div>';
- return'<form class="chf" data-id="'+esc(c.id)+'">'+head+'<div class="mut">ينتهي '+esc(until(c.ends))+' · محاولة واحدة</div>'+c.options.map(function(o,i){return'<label class="chk"><input type="radio" name="a" value="'+i+'" required><span>'+opt(o)+'</span></label>'}).join('')+'<button class="go">إرسال الإجابة</button></form>'}
-function chCard(){var L=S.ch;if(!L)return'';var now=L.filter(function(c){return c.open}),old=L.filter(function(c){return!c.open});
- return card('<h2>التحديات</h2>'+(now.length?now.map(chOne).join(''):empty('مفيش تحدي دلوقتي'))+(old.length?'<details><summary>التحديات اللي خلصت ('+old.length+')</summary>'+old.map(chOne).join('')+'</details>':''))}
+/* التحديات الذكية: محاولة واحدة. النتيجة والشرح تظهر لما الخادم يبعت الإجابة */
+function chWhere(id){if(!id)return'';if(id.charAt(0)==='u')return'الوحدة '+(+id.slice(1));var l=book().filter(function(x){return x.id===id})[0];return l?'درس: '+esc(l.title):''}
+function chOne(c){var shown=c.answer!==undefined,ok=shown&&c.mine===c.answer;
+ var head='<div class="ln" style="border:0;padding:0"><b>'+(c.title?esc(c.title):span(c))+'</b>'+chip(LVL[c.level]||'',c.level===1?'ok':c.level===2?'warn':'no')+'</div>'+
+  '<div class="mut">'+[CAT[c.category],chWhere(c.lesson),c.reward?(+c.reward)+' نقطة':''].filter(Boolean).join(' · ')+'</div>'+(c.description?'<div class="mut">'+esc(c.description)+'</div>':'')+'<p><b>'+mathQ(c.q)+'</b></p>';
+ if(shown)return'<div class="chd">'+head+c.options.map(function(o,i){return'<div class="'+(i===c.answer?'ok':'mut')+'">'+opt(o)+(i===c.answer?' ✓':'')+(i===c.mine?' (اختيارك)':'')+'</div>'}).join('')+'<p role="status">'+(c.mine===null?chip('ما شاركتش','warn'):ok?chip('إجابتك صح','ok')+(c.reward?' <b>+'+(+c.reward)+' نقطة</b>':''):chip('إجابتك غلط','no'))+'</p>'+(c.explanation?'<p class="mut">الشرح: '+mathQ(c.explanation)+'</p>':'')+'</div>';
+ if(c.mine!==null)return'<div class="chd">'+head+'<p class="ok" role="status">اتسجلت إجابتك. النتيجة والنقاط يوم '+esc(until(c.ends))+'</p></div>';
+ if(!c.open)return'<div class="chd">'+head+'<p>'+chip('متوقف','warn')+'</p></div>';
+ return'<form class="chf" data-id="'+esc(c.id)+'">'+head+'<div class="mut">ينتهي '+esc(until(c.ends))+' · محاولة واحدة'+(c.instant?' · النتيجة فورًا':'')+'</div>'+c.options.map(function(o,i){return'<label class="chk"><input type="radio" name="a" value="'+i+'" required><span>'+opt(o)+'</span></label>'}).join('')+'<button class="go">إرسال الإجابة</button></form>'}
+function chPct(A){return Math.round(A.filter(function(c){return c.mine===c.answer}).length/A.length*100)}
+/* السجل: الدرجة لكل تحدي، أفضل النتائج لكل نوع، وتطور الأداء شهريًا */
+function chHistory(L){var old=L.filter(function(c){return c.mine!==null||!c.open});if(!old.length)return'';
+ var done=L.filter(function(c){return c.mine!==null&&c.answer!==undefined}),ok=done.filter(function(c){return c.mine===c.answer}),pts=ok.reduce(function(t,c){return t+(+c.reward||0)},0);
+ var by=function(key){var g={};done.forEach(function(c){var k=key(c);if(k)(g[k]=g[k]||[]).push(c)});return g},cats=by(function(c){return c.category}),months=by(function(c){return String(c.at||c.ends).slice(0,7)});
+ var best=Object.keys(cats).sort(function(a,b){return chPct(cats[b])-chPct(cats[a])});
+ return'<details class="chh"><summary>سجل التحديات ('+old.length+')</summary>'+(done.length?'<div class="stats">'+stat(ok.length,'نجحت')+stat(done.length-ok.length,'ما نجحتش')+stat(pts,'نقاط التحديات')+'</div>':'')+
+  (best.length?'<h3>أفضل نتائجك</h3>'+best.map(function(k){return bar(CAT[k]||k,chPct(cats[k]))}).join(''):'')+
+  (done.length?'<h3>تطور أدائك</h3>'+Object.keys(months).sort().slice(-6).map(function(m){return bar(new Date(m+'-15').toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'}),chPct(months[m]))}).join(''):'')+
+  '<h3>التحديات</h3>'+old.map(function(c){var shown=c.answer!==undefined,win=shown&&c.mine===c.answer;
+   return'<details><summary><span>'+(c.title?esc(c.title):span(c))+'</span>'+(c.mine===null?chip('ما شاركتش','warn'):!shown?chip('في الانتظار','warn'):win?chip((+c.reward||0)+' من '+(+c.reward||0),'ok'):chip('0 من '+(+c.reward||0),'no'))+'</summary>'+chOne(c)+'</details>'}).join('')+'</details>'}
+function chCard(){var L=S.ch;if(!L)return'';var now=L.filter(function(c){return c.open});
+ return card('<h2>التحديات</h2>'+(now.length?now.map(chOne).join(''):empty('مفيش تحدي دلوقتي'))+chHistory(L))}
 document.addEventListener('submit',function(e){var f=e.target;if(!f.classList.contains('chf'))return;e.preventDefault();var b=f.querySelector('button'),v=f.querySelector('input:checked');if(!v)return;b.disabled=true;
  var reload=function(){return Api.rpc('my_challenges').then(function(c){S.ch=c;render()})};
- Api.rpc('challenge_submit',{c:f.dataset.id,a:+v.value}).then(function(){return reload().then(function(){toast('اتسجلت إجابتك')})},function(x){
+ Api.rpc('challenge_submit',{c:f.dataset.id,a:+v.value}).then(function(){return reload().then(function(){toast('اتسجلت إجابتك');if(Api.rpc)Api.rpc('my_xp').then(function(v){S.xp=v;render()},function(){})})},function(x){
   if(x.code==='network'){b.disabled=false;return toast(errText(x),true)}toast(x.message==='closed'?'التحدي خلص.':'الإجابة دي متسجلة قبل كده.',true);return reload()})});
 var V={
  quiz:function(){return quizView()},

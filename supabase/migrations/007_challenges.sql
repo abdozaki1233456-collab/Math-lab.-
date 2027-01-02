@@ -30,7 +30,7 @@ create policy teacher_all on public.challenge_attempts for all to authenticated 
 -- لا سياسة للطالب: يقرأ ويرسل من الدالتين التاليتين فقط
 
 alter table public.xp_rules drop constraint if exists xp_rules_key_check;
-alter table public.xp_rules add constraint xp_rules_key_check check (key in ('lesson','test','high','homework','attendance','high_pct','ch_easy','ch_mid','ch_hard'));
+alter table public.xp_rules add constraint xp_rules_key_check check (key in ('lesson','test','high','homework','attendance','high_pct','ch_easy','ch_mid','ch_hard','revision'));
 insert into public.xp_rules (key, value) values ('ch_easy',10),('ch_mid',20),('ch_hard',30) on conflict (key) do nothing;
 
 create or replace function public.my_challenges() returns jsonb language sql stable security definer set search_path = '' as $$

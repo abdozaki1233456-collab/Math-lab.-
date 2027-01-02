@@ -231,5 +231,28 @@ do $$ begin
 end $$;
 reset role;
 insert into results select 'R9 المتصدرين يحسبها', app.xp_since(id, date '2000-01-01') >= 15 and (app.xp(id)->'items'->'revision'->>'points')='15' from public.students where legacy_id='s1';
+-- التحديات الذكية
+reset role; update public.xp_rules set value=20 where key='ch_mid';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into public.challenges(id,grade,level,q,options,answer,ends,title,category,lesson,explanation,reward,instant,active) values
+ ('10000000-0000-0000-0000-000000000003','p1',2,'س','["أ","ب"]',1,now()+interval '1 day','ع','ratio','l1-1','شرح',50,true,true),
+ ('10000000-0000-0000-0000-000000000004','p1',1,'س','["أ","ب"]',1,now()+interval '1 day','ع2','mental','u1',null,null,true,false);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+create temp table before_sc as select (public.my_xp()->>'total')::int t;
+insert into results select 'S1 قبل الحل: لا إجابة ولا شرح، والمتوقف مخفي', not j ? 'answer' and not j ? 'explanation' and j->>'reward'='50' and c::text not like '%000000000004%'
+ from public.my_challenges() c, lateral (select e j from jsonb_array_elements(c) e where e->>'id' like '%0003') z;
+do $$ begin begin perform public.challenge_submit('10000000-0000-0000-0000-000000000004',1); insert into results values ('S2 لا حل لتحدي متوقف', false);
+exception when raise_exception then insert into results values ('S2 لا حل لتحدي متوقف', true); end; end $$;
+select public.challenge_submit('10000000-0000-0000-0000-000000000003',1);
+insert into results select 'S3 فوري: الشرح يظهر والمكافأة المحددة تتحسب', (public.my_xp()->>'total')::int=(select t from before_sc)+50 and j->>'answer'='1' and j->>'explanation'='شرح' and (j->>'open')::boolean
+ from (select e j from jsonb_array_elements(public.my_challenges()) e where e->>'id' like '%0003') z;
+do $$ begin begin perform public.challenge_submit('10000000-0000-0000-0000-000000000003',1); insert into results values ('S4 لا إعادة محاولة', false);
+exception when unique_violation then insert into results values ('S4 لا إعادة محاولة', true); end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+update public.challenges set ends=now()-interval '1 second', active=false where id='10000000-0000-0000-0000-000000000003';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'S5 بعد الانتهاء والإيقاف: في السجل والنقاط مرة واحدة', (public.my_xp()->>'total')::int=t+50 and public.my_challenges()::text like '%000000000003%' from before_sc;
+reset role;
+insert into results select 'S6 المتصدرين يحسب المكافأة', app.xp_since(id,(now() at time zone 'Africa/Cairo')::date) >= 50 from public.students where legacy_id='s1';
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;
