@@ -61,6 +61,10 @@ function certImage(u){var c=document.createElement('canvas');c.width=1200;c.heig
 function certView(u){if(!(u==='all'||units()[u-1])||doneCount(lessons(u))!==lessons(u).length)return card(empty('الشهادة لسه','خلّص كل دروس الوحدة الأول.'));
  var src=certImage(u);return card('<img alt="شهادة إنجاز '+esc(S.profile.name)+'" src="'+src+'" style="width:100%;height:auto"><a class="dl" download="mathlab-certificate.png" href="'+src+'">تنزيل الشهادة</a>')}
 /* المستوى والنقاط: لو ملف 005 لسه ما اتشغلش الكارت ما بيظهرش */
+/* المتصدرين: أول 3 وترتيبي فقط، وبتظهر لما المدرس يفعّلها */
+function boardCard(){var b=S.board;if(!b||!b.top)return'';var m=b.mine,inTop=b.top.some(function(x){return x.me});
+ return card('<h2>متصدرين '+PER[b.period]+'</h2>'+(b.top.length?b.top.map(function(x){return row((+x.rank)+'. '+x.name+(x.me?' (انت)':''),'','<b>'+ltr(+x.points+' XP')+'</b>')}).join(''):'<p class="mut">لسه محدش جمع نقاط. ابدأ انت.</p>')+
+  (inTop?'':'<p class="mut">'+(m?'ترتيبك '+ltr(+m.rank)+' من '+ltr(+b.count)+'، ومعاك '+ltr(+m.points+' XP')+'.':'حل اختبار درس أو احضر الحصة عشان تدخل الترتيب.')+'</p>'))}
 function xpCard(){var x=S.xp;if(!x)return'';var t=+x.total||0,l=level(t);
  return card('<div class="ln" style="border:0;padding:0"><h2>المستوى '+l.n+'</h2><b class="score">'+ltr(t+' XP')+'</b></div>'+bar('للمستوى '+(l.n+1)+': باقي '+(l.next-t)+' نقطة',l.pct)+
   '<details><summary>نقاطي جت منين؟</summary>'+Object.keys(XPK).filter(function(k){return x.items&&x.items[k]}).map(function(k){var i=x.items&&x.items[k]||{};return row(XPK[k],'العدد '+(+i.n||0),'<b>'+ltr(+i.points||0)+'</b>')}).join('')+'</details>')}
@@ -82,7 +86,7 @@ var V={
  quiz:function(){return quizView()},
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+xpCard()+badgeCard()+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+xpCard()+boardCard()+badgeCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+

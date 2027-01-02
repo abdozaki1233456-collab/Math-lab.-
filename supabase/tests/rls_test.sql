@@ -190,5 +190,23 @@ exception when raise_exception then insert into results values ('C8 لا إرس�
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 insert into results select 'C9 كلمة مؤقتة: لا تحديات', public.my_challenges() is null;
 reset role;
+-- المتصدرين
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'L1 مقفولة افتراضيًا: لا شيء للطالب', public.leaderboard() is null and (select count(*) from public.board_settings)=0;
+do $$ begin begin insert into public.board_settings values ('p1',true,'all') on conflict (grade) do update set enabled=true; insert into results values ('L2 الطالب لا يفعّلها', false);
+exception when insufficient_privilege then insert into results values ('L2 الطالب لا يفعّلها', true); end; end $$;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+insert into results select 'L3 المدرس يعاين قبل التفعيل', public.leaderboard('p1') ? 'top';
+update public.board_settings set enabled=true, period='all' where grade='p1';
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'L4 أول 3 بحد أقصى واسم أول فقط وبدون معرفات', jsonb_array_length(b->'top') between 1 and 3 and (select bool_and(position(' ' in e->>'name')=0 and not e ? 'id') from jsonb_array_elements(b->'top') e) and b->'mine'->>'points'=public.my_xp()->>'total' from public.leaderboard() b;
+insert into results select 'L5 الطالب لا يختار صفًا آخر', public.leaderboard('g6')=public.leaderboard();
+reset role;
+create temp table all_pts as select (app.xp(id)->>'total')::int t, app.xp_since(id, date '2000-01-01') s from public.students;
+insert into results select 'L6 حساب الفترة يطابق المجموع الكلي', bool_and(t=s) and sum(t)>0 from all_pts;
+insert into results select 'L7 فترة مستقبلية = صفر', bool_and(app.xp_since(id, current_date+30)=0) from public.students;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
+insert into results select 'L8 كلمة مؤقتة: لا لوحة', public.leaderboard() is null;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;
