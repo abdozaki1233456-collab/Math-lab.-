@@ -254,5 +254,17 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 insert into results select 'S5 بعد الانتهاء والإيقاف: في السجل والنقاط مرة واحدة', (public.my_xp()->>'total')::int=t+50 and public.my_challenges()::text like '%000000000003%' from before_sc;
 reset role;
 insert into results select 'S6 المتصدرين يحسب المكافأة', app.xp_since(id,(now() at time zone 'Africa/Cairo')::date) >= 50 from public.students where legacy_id='s1';
+-- بنك الأسئلة (بيانات وهمية)
+reset role; set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+create temp table qbj(j jsonb);
+insert into qbj values ('[{"id":"T1","grade":"الثالث الثانوي","term":"ت","unit":"و","lesson":"د","question_type":"short_answer","difficulty":"easy","question_text":"كم ٢ + ٢ ؟","correct_answer":"٤"},
+ {"id":"T2","grade":"الثالث الثانوي","term":"ت","unit":"و","lesson":"د","question_type":"short_answer","difficulty":"easy","question_text":"كم 2+2؟","correct_answer":"4"}]');
+insert into results select 'Q1 استيراد وتكرار بالأرقام والمسافات', r->>'added'='1' and r->>'skipped'='1' from (select public.qb_import(j) r from qbj) z;
+insert into results select 'Q2 إعادة الاستيراد لا تضيف', public.qb_import(j)->>'added'='0' from qbj;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+insert into results select 'Q3 الطالب لا يرى البنك', (select count(*) from public.question_bank)=0;
+do $$ begin begin perform public.qb_import('[]'); insert into results values ('Q4 الطالب لا يستورد', false);
+exception when raise_exception then insert into results values ('Q4 الطالب لا يستورد', true); end; end $$;
+reset role;
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;

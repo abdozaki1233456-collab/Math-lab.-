@@ -32,7 +32,7 @@ html=('<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><m
 open('pwa/index.html','w').write(html)
 import json
 json.dump({"name":"ENG MATH","short_name":"ENG MATH","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#0d1b36","theme_color":"#0d1b36","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]},open('pwa/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
-open('pwa/sw.js','w').write("""var C='mathlab-v19',FILES=['./','index.html','portal/student.html','portal/teacher.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+open('pwa/sw.js','w').write("""var C='mathlab-v20',FILES=['./','index.html','portal/student.html','portal/teacher.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mathlab-')===0&&k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 /* من النت أولاً عشان التحديثات توصل، ومن المخزن لو مفيش نت */
