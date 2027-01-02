@@ -172,7 +172,7 @@ function ico(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 
 IC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
-var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
+var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات',revision:'مراجعات'};
 var LVL=['','سهل','متوسط','صعب'];
 var PER={week:'الأسبوع',month:'الشهر',all:'كل الوقت'};
 function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
@@ -182,6 +182,34 @@ function level(total){var n=1;while(total>=50*(n+1)*n)n++;var from=50*n*(n-1),ne
 var BDG={first_test:['أول اختبار','اتسجلت درجتك في أول اختبار'],xp100:['أول 100 نقطة','اجمع 100 نقطة'],diligent:['الطالب المجتهد','سلّم 5 واجبات'],
  champion:['بطل الرياضيات','3 نتائج مرتفعة'],week:['أسبوع من الالتزام','5 أيام مذاكرة أو حضور خلال 7 أيام'],unit:['متفوق الوحدة','كل دروس وحدة بنتيجة مرتفعة']};
 function earned(b){return Object.keys(BDG).filter(function(k){return b&&b[k]&&+b[k].have>=+b[k].need})}
+/* Smart Revision: الدروس الأقل من 80%، تدريب بإجابة فورية، ثم اختبار قصير. التصحيح والنقاط في الخادم. */
+var RV=null;
+function rvTitle(id){var l=book().find(function(x){return x.id===id});return l?l.num+' '+l.title:id}
+function rvNeed(){return Object.keys(S.quiz||{}).filter(function(k){var q=S.quiz[k];return q.tries.length&&best(q).score/best(q).total<.8}).length}
+function revCard(){if(!window.Api)return'';var n=rvNeed();return card('<h2>المراجعة الذكية</h2><p class="mut">'+(n?'عندك '+n+' من الدروس محتاجة مراجعة.':'مفيش دروس محتاجة مراجعة دلوقتي.')+'</p>'+btn('tab','افتح المراجعة','rev',n?'go':''))}
+function openRev(id){var v=RV={id:id||null},done=function(k){return function(x){if(RV!==v)return;v[k]=x;if(k==='err')v.err=errText(x);render()}};
+ Api.rpc('revision_list').then(done('list'),done('err'));if(id)Api.rpc('revision_get',{l:id}).then(done('data'),done('err'))}
+function rvCompare(b,a){return bar('قبل المراجعة',b)+bar('بعد المراجعة',a)+'<p class="'+(a>b?'ok':'mut')+'">'+(a>b?'اتحسنت '+(a-b)+'%':a===b?'نفس المستوى':'راجع التدريبات وحاول تاني')+'</p>'}
+function revView(){if(!RV||RV.err)return card('<p class="bad" role="alert">'+esc(RV&&RV.err||'تعذر التحميل')+'</p>');
+ if(!RV.list)return card('<p>جاري التحميل…</p>');
+ if(!RV.list.length)return card(empty('مفيش دروس محتاجة مراجعة','لما تجيب أقل من 80% في اختبار درس هيظهر هنا.'));
+ return RV.list.map(function(x){return card('<h2>'+esc(rvTitle(x.lesson))+'</h2>'+(x.done?'<div>'+chip('تمت المراجعة','ok')+'</div>':'')+
+  (x.after===null?'<p class="mut">أعلى درجة في اختبار الدرس '+ltr(x.before+'%')+'</p>':rvCompare(+x.before,+x.after))+
+  (x.ready?btn('tab',x.done?'راجع تاني':'ابدأ المراجعة','r-'+x.lesson,x.done?'':'go'):'<p class="mut">تدريبات الدرس ده لسه بتتجهز. راجع كتاب الطالب.</p>'))}).join('')}
+function rvQ(q,i,name){return'<fieldset style="border:0;padding:0;margin:0"><legend><b>'+(i+1)+'. '+mathQ(q.q)+'</b></legend>'+q.options.map(function(o,j){return'<label class="chk"><input type="radio" name="'+name+i+'" value="'+j+'" required><span>'+opt(o)+'</span></label>'}).join('')+'</fieldset>'}
+function revLesson(){if(!RV||RV.err)return card('<p class="bad" role="alert">'+esc(RV&&RV.err||'تعذر التحميل')+'</p>'+btn('tab','رجوع','rev','go'));
+ var d=RV.data,r=RV.result,x=(RV.list||[]).find(function(y){return y.lesson===RV.id});
+ if(r)return card('<h2>'+(r.score/r.total>=PASS?'برافو، خلصت المراجعة':'محتاج تراجع تاني')+'</h2><p>درجتك '+ltr(r.score+' / '+r.total)+'</p>'+rvCompare(+r.before,+r.after)+btn('tab','رجوع للمراجعة','rev','go'));
+ if(!d||!RV.list)return card('<p>جاري التحميل…</p>');
+ var l=book().find(function(y){return y.id===RV.id}),head=card('<h2>'+esc(rvTitle(RV.id))+'</h2>'+(l&&l.page?'<p class="mut">ذاكر الأول من كتاب الطالب صفحة '+esc(l.page)+'.</p>':''));
+ if(!x||!d.check.length)return head+card(empty('المراجعة مش متاحة للدرس ده','ارجع لقائمة المراجعة.'));
+ if(!RV.quiz)return head+d.practice.map(function(q,i){return card(rvQ(q,i,'p')+'<p id="pf'+i+'" role="status"></p>')}).join('')+card(x.left?btn('rvcheck','ابدأ الاختبار القصير','','go'):'<p class="mut">خلصت محاولات النهارده. ارجع بكرة.</p>');
+ return head+'<form id="rvf" style="display:contents">'+d.check.map(function(q,i){return card(rvQ(q,i,'c'))}).join('')+'<button class="go">تسليم الاختبار</button></form>'}
+document.addEventListener('change',function(e){var t=e.target,m=/^p(\d+)$/.exec(t.name||'');if(!m||!RV||!RV.data)return;var q=RV.data.practice[+m[1]],ok=+t.value===q.answer,p=$('pf'+m[1]);p.className=ok?'ok':'bad';p.textContent=ok?'إجابة صحيحة':'مش صح، حاول تاني'});
+document.addEventListener('click',function(e){if(e.target.closest('[data-a=rvcheck]')){RV.quiz=true;render();scrollTo(0,0)}});
+document.addEventListener('submit',function(e){var f=e.target;if(f.id!=='rvf')return;e.preventDefault();var b=f.querySelector('button'),v=RV;b.disabled=true;
+ var a=v.data.check.map(function(q,i){return+f.querySelector('[name=c'+i+']:checked').value});
+ Api.rpc('revision_submit',{l:v.id,a:a}).then(function(r){return Api.rpc('my_xp').catch(function(){return S.xp}).then(function(x){S.xp=x;v.result=r;if(RV===v){render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});
 window.TEACHER=false;
 /* الاتصال بـ Supabase. المفتاح publishable عام بطبيعته؛ الحماية من سياسات RLS في الخادم. */
 var SB_URL='https://bdnwoljuycuhvvutzioq.supabase.co',SB_KEY='sb_publishable_3EfC6fixkxiFP8kiZ_jNgQ_7_jFbIH0';
@@ -209,7 +237,7 @@ var Api=(function(){
 })();
 function errText(e){var c=e&&e.code;return c==='network'?'ما قدرتش أوصل للخادم. اتأكد من النت، ولو شغال يبقى الخدمة دي مش متفعلة على Supabase.':c==='invalid_credentials'?'البيانات أو كلمة السر غير صحيحة.':c==='over_request_rate_limit'?'محاولات كتير. استنى شوية.':c==='PGRST202'?'لازم تشغل ملف المزامنة على Supabase الأول.':c==='404'||c==='NOT_FOUND'?'الخدمة دي لسه مش متفعلة على الخادم.':'حصل خطأ ('+c+')'}
 /* النقاط والمستويات (عرض فقط؛ الحساب في الخادم). المستوى n يبدأ من 50×n×(n−1): 0، 100، 300، 600، 1000… */
-var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات'};
+var XPK={lesson:'دروس مكتملة',test:'اختبارات',high:'نتائج مرتفعة',homework:'واجبات متسلمة',attendance:'حضور حصص',challenge:'تحديات',revision:'مراجعات'};
 var LVL=['','سهل','متوسط','صعب'];
 var PER={week:'الأسبوع',month:'الشهر',all:'كل الوقت'};
 function until(d){return new Date(d).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})}
@@ -250,7 +278,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a]')
    {profile:{name,code,grade}, homework:[{title,due,done}], exams:[{title,date,max,score|null}], attendance:[{date,present}], skills:[{name,pct}]} */
 var tab='home',param='',S=window.STUDENT||null;
 var NAV=[['home','الرئيسية','home'],['les','الدروس','cur'],['hw','الواجبات','hw'],['ex','الاختبارات','pap'],['res','النتائج','rep']];
-var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي',quiz:'اختبار الدرس',cert:'شهادتي'};
+var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي',quiz:'اختبار الدرس',rev:'المراجعة الذكية',revq:'مراجعة درس',cert:'شهادتي'};
 function graded(){return S.exams.filter(function(e){return typeof e.score==='number'})}
 function avg(){var g=graded(),x=g.reduce(function(a,e){return a+e.max},0);return x?Math.round(g.reduce(function(a,e){return a+e.score},0)/x*100):null}
 function byDate(k){return function(a,b){return a[k]<b[k]?-1:1}}
@@ -331,9 +359,10 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f.classList.co
   if(x.code==='network'){b.disabled=false;return toast(errText(x),true)}toast(x.message==='closed'?'التحدي خلص.':'الإجابة دي متسجلة قبل كده.',true);return reload()})});
 var V={
  quiz:function(){return quizView()},
+  rev:revView,revq:revLesson,
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+xpCard()+boardCard()+badgeCard()+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+revCard()+xpCard()+boardCard()+badgeCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
@@ -353,16 +382,18 @@ function render(){
  $('nav').hidden=$('me').hidden=!S;
  if(!S&&window.authView){window.authView();paintTheme();return}
  if(!S){$('main').innerHTML=card(empty('حساب الطالب لم يُفعّل بعد','تسجيل الدخول هيشتغل بعد ربط التطبيق بقاعدة بيانات آمنة.'));paintTheme();return}
- var sec=tab==='quiz'||tab==='cert'?'les':tab;
+ var sec=tab==='quiz'||tab==='cert'?'les':tab==='rev'||tab==='revq'?'home':tab;
  $('nav').innerHTML=NAV.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+(sec===t[0])+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>'}).join('');
  $('me').setAttribute('aria-pressed',tab==='me');
- $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':sec!==tab?'les':''))+V[tab]();paintTheme()}
+ $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':tab==='revq'?'rev':tab==='rev'?'home':sec!==tab?'les':''))+V[tab]();paintTheme()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='theme'){setTheme(b.dataset.v);return}
  if(b.dataset.a!=='tab')return;var v=b.dataset.v;if(v!==tab){location.hash=v==='home'?'':v}});
 /* التنقل بالرابط، فزر الرجوع في الموبايل يشتغل */
-function route(){var h=location.hash.slice(1);var m2=/^(q|cert)-([\w-]+)$/.exec(h);
- if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
+function route(){var h=location.hash.slice(1);var m3=/^r-([\w-]+)$/.exec(h);
+ if(S&&window.Api&&(m3||h==='rev')){tab=m3?'revq':'rev';openRev(m3&&m3[1]);render();scrollTo(0,0);return}
+ var m2=/^(q|cert)-([\w-]+)$/.exec(h);
+ if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'&&h!=='revq'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 document.addEventListener('submit',function(e){if(e.target.id!=='quiz')return;e.preventDefault();var f=e.target,b=f.querySelector('button'),id=QZ.id;b.disabled=true;
  var a=QZ.data.questions.map(function(q,i){return+f.querySelector('[name=q'+i+']:checked').value});
  Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Promise.all([Api.rpc('quiz_portal'),Api.rpc('my_xp').catch(function(){return S.xp})]).then(function(z){S.quiz=z[0]||{};S.xp=z[1];if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});

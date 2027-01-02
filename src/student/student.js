@@ -3,7 +3,7 @@
    {profile:{name,code,grade}, homework:[{title,due,done}], exams:[{title,date,max,score|null}], attendance:[{date,present}], skills:[{name,pct}]} */
 var tab='home',param='',S=window.STUDENT||null;
 var NAV=[['home','الرئيسية','home'],['les','الدروس','cur'],['hw','الواجبات','hw'],['ex','الاختبارات','pap'],['res','النتائج','rep']];
-var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي',quiz:'اختبار الدرس',cert:'شهادتي'};
+var TITLES={les:'الدروس والمنهج',hw:'الواجبات',ex:'الاختبارات',res:'نتائجي',me:'ملفي',quiz:'اختبار الدرس',rev:'المراجعة الذكية',revq:'مراجعة درس',cert:'شهادتي'};
 function graded(){return S.exams.filter(function(e){return typeof e.score==='number'})}
 function avg(){var g=graded(),x=g.reduce(function(a,e){return a+e.max},0);return x?Math.round(g.reduce(function(a,e){return a+e.score},0)/x*100):null}
 function byDate(k){return function(a,b){return a[k]<b[k]?-1:1}}
@@ -84,9 +84,10 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f.classList.co
   if(x.code==='network'){b.disabled=false;return toast(errText(x),true)}toast(x.message==='closed'?'التحدي خلص.':'الإجابة دي متسجلة قبل كده.',true);return reload()})});
 var V={
  quiz:function(){return quizView()},
+  rev:revView,revq:revLesson,
  cert:function(){return certView(tab==='cert'?location.hash.slice(6):'')},
  home:function(){var due=S.homework.filter(function(h){return!h.done}).sort(byDate('due')),next=S.exams.filter(function(e){return typeof e.score!=='number'&&e.date>=new Date().toLocaleDateString('en-CA')}).sort(byDate('date'))[0],a=avg(),p=S.attendance.filter(function(x){return x.present}).length;
-  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+xpCard()+boardCard()+badgeCard()+
+  return card('<div class="who"><span class="av" aria-hidden="true">'+esc(S.profile.name.charAt(0))+'</span><h2>أهلاً '+esc(S.profile.name)+'</h2></div>')+chCard()+revCard()+xpCard()+boardCard()+badgeCard()+
   '<div class="stats">'+stat(a===null?'—':a+'%','متوسط درجاتي')+stat(S.attendance.length?p+'/'+S.attendance.length:'—','حضوري')+'</div>'+
   card('<h2>إنجاز المنهج</h2>'+progress('الدروس',book())+btn('tab','كمّل الدروس','les')+certs())+
   ((S.plans||[]).length?card('<h2>خطة المتابعة</h2>'+S.plans.map(function(p){return'<div><b>'+esc(p.skill)+'</b><div class="mut">الهدف '+(+p.target)+'% · المتابعة يوم '+esc(p.due)+'</div>'+(p.lesson_title?'<p>راجع درس: '+esc(p.lesson_title)+'</p>':'')+(p.task?'<p>المطلوب: '+esc(p.task)+'</p>':'')+(p.lesson&&quiz(p.lesson)?btn('tab','اختبار الدرس','q-'+p.lesson):'')+'</div>'}).join('')):'')+
@@ -106,16 +107,18 @@ function render(){
  $('nav').hidden=$('me').hidden=!S;
  if(!S&&window.authView){window.authView();paintTheme();return}
  if(!S){$('main').innerHTML=card(empty('حساب الطالب لم يُفعّل بعد','تسجيل الدخول هيشتغل بعد ربط التطبيق بقاعدة بيانات آمنة.'));paintTheme();return}
- var sec=tab==='quiz'||tab==='cert'?'les':tab;
+ var sec=tab==='quiz'||tab==='cert'?'les':tab==='rev'||tab==='revq'?'home':tab;
  $('nav').innerHTML=NAV.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'" aria-pressed="'+(sec===t[0])+'">'+ico(t[2])+'<span>'+t[1]+'</span></button>'}).join('');
  $('me').setAttribute('aria-pressed',tab==='me');
- $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':sec!==tab?'les':''))+V[tab]();paintTheme()}
+ $('main').innerHTML=(tab==='home'?'':pageHead(TITLES[tab],tab==='me'?'home':tab==='revq'?'rev':tab==='rev'?'home':sec!==tab?'les':''))+V[tab]();paintTheme()}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;
  if(b.dataset.a==='theme'){setTheme(b.dataset.v);return}
  if(b.dataset.a!=='tab')return;var v=b.dataset.v;if(v!==tab){location.hash=v==='home'?'':v}});
 /* التنقل بالرابط، فزر الرجوع في الموبايل يشتغل */
-function route(){var h=location.hash.slice(1);var m2=/^(q|cert)-([\w-]+)$/.exec(h);
- if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
+function route(){var h=location.hash.slice(1);var m3=/^r-([\w-]+)$/.exec(h);
+ if(S&&window.Api&&(m3||h==='rev')){tab=m3?'revq':'rev';openRev(m3&&m3[1]);render();scrollTo(0,0);return}
+ var m2=/^(q|cert)-([\w-]+)$/.exec(h);
+ if(S&&m2&&(m2[1]==='cert'||window.Api&&quiz(m2[2]))){tab=m2[1]==='q'?'quiz':'cert';if(tab==='quiz')openQuiz(m2[2])}else tab=S&&V[h]&&h!=='quiz'&&h!=='cert'&&h!=='revq'?h:'home';render();scrollTo(0,0);var m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 document.addEventListener('submit',function(e){if(e.target.id!=='quiz')return;e.preventDefault();var f=e.target,b=f.querySelector('button'),id=QZ.id;b.disabled=true;
  var a=QZ.data.questions.map(function(q,i){return+f.querySelector('[name=q'+i+']:checked').value});
  Api.rpc('quiz_submit',{l:id,a:a}).then(function(r){return Promise.all([Api.rpc('quiz_portal'),Api.rpc('my_xp').catch(function(){return S.xp})]).then(function(z){S.quiz=z[0]||{};S.xp=z[1];if(QZ&&QZ.id===id){QZ.result=r;render();scrollTo(0,0)}})}).catch(function(x){b.disabled=false;toast(errText(x),true)})});

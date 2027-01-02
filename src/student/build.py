@@ -29,7 +29,7 @@ exams:[{title:'اختبار التناسب',date:'2027-01-06',max:20,score:null}
 attendance:[{date:'2026-12-23',present:true},{date:'2026-12-27',present:false}],
 skills:[{name:'مفهوم التناسب',pct:85},{name:'حل التناسب',pct:60}]};'''
 def build(with_demo,key='mathlab'):
-    js=data+'\n'+shared.replace('mathlab_theme',key+'_theme')+'\n'+(demo if with_demo else '')+'\nIC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";\n'+rd('xp.js')+rd('student.js')
+    js=data+'\n'+shared.replace('mathlab_theme',key+'_theme')+'\n'+(demo if with_demo else '')+'\nIC.hw="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9";\n'+rd('xp.js')+rd('revision.js')+rd('student.js')
     body='''<div class="wrap"><header><div class="top"><div><h1><bdi dir="ltr" class="brand"><svg viewBox="4 10 94 82" fill="none" stroke-width="9" aria-hidden="true"><path stroke="#fff" d="M8 60L20 54L36 86H94M36 86L54 16H94"/><path stroke="#cbae6e" d="M45 51H82"/></svg>ENG MATH</bdi></h1><p>حساب الطالب، BY ABDO ZAKI</p></div><div class="tools"><button type="button" id="me" data-a="tab" data-v="me">ملفي</button><button type="button" id="thm" data-a="theme" data-v="toggle"></button></div></div></header>
 '''+('<div class="demo">معاينة ببيانات تجريبية، وليست حساب طالب حقيقي</div>\n' if with_demo else '')+'''<div id="toast" hidden></div><nav id="nav" aria-label="الأقسام"></nav><main id="main" style="display:flex;flex-direction:column;gap:12px"></main></div>'''
     return '<title>واجهة طالب ENG MATH</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'+css+'\n'+body+'\n<script>\n'+js+'\n</script>'

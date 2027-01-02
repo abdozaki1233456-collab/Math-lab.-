@@ -208,5 +208,28 @@ insert into results select 'L7 فترة مستقبلية = صفر', bool_and(app
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000003';
 insert into results select 'L8 كلمة مؤقتة: لا لوحة', public.leaderboard() is null;
 reset role;
+-- المراجعة الذكية
+reset role; delete from public.quiz_attempts;
+insert into public.revision_questions values ('p1','l1-1','practice',1,'ت','["أ","ب"]',0),('p1','l1-1','check',1,'س1','["أ","ب"]',1),('p1','l1-1','check',2,'س2','["أ","ب"]',0);
+insert into public.quiz_attempts(student_id,lesson,score,total,answers) select id,'l1-1',2,5,'[]' from public.students where legacy_id='s1';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+create temp table before_rv as select (public.my_xp()->>'total')::int t, (select count(*) from public.quiz_attempts) q;
+insert into results select 'R1 الدرس الضعيف يظهر', l->0->>'lesson'='l1-1' and l->0->>'before'='40' and (l->0->>'ready')::boolean from public.revision_list() l;
+insert into results select 'R2 إجابات الاختبار القصير مخفية والجداول مقفولة', d->'practice'->0 ? 'answer' and not (d->'check'->0) ? 'answer' and (select count(*) from public.revision_questions)=0 from public.revision_get('l1-1') d;
+select public.revision_submit('l1-1','[0,1]');
+insert into results select 'R3 رسوب: لا نقاط', (public.my_xp()->>'total')::int=t from before_rv;
+insert into results select 'R4 نجاح: قبل وبعد', r->>'before'='40' and r->>'after'='100' from public.revision_submit('l1-1','[1,0]') r;
+select public.revision_submit('l1-1','[1,0]');
+insert into results select 'R5 15 نقطة مرة واحدة والاختبارات لم تتغير', (public.my_xp()->>'total')::int=t+15 and (select count(*) from public.quiz_attempts)=q and public.my_xp() ? 'badges' from before_rv;
+do $$ begin
+  begin perform public.revision_submit('l1-1','[1,0]'); insert into results values ('R6 3 محاولات في اليوم', false);
+  exception when raise_exception then insert into results values ('R6 3 محاولات في اليوم', true); end;
+  begin perform public.revision_submit('l1-2','[1]'); insert into results values ('R7 لا مراجعة بدون ضعف', false);
+  exception when raise_exception then insert into results values ('R7 لا مراجعة بدون ضعف', true); end;
+  begin insert into public.revision_attempts(student_id,lesson,score,total) select id,'l1-1',1,1 from public.students limit 1; insert into results values ('R8 لا يكتب مباشرة', false);
+  exception when insufficient_privilege then insert into results values ('R8 لا يكتب مباشرة', true); end;
+end $$;
+reset role;
+insert into results select 'R9 المتصدرين يحسبها', app.xp_since(id, date '2000-01-01') >= 15 and (app.xp(id)->'items'->'revision'->>'points')='15' from public.students where legacy_id='s1';
 select case when ok then 'PASS ' else 'FAIL ' end || name from results;
 select count(*) filter (where ok) || '/' || count(*) from results;
